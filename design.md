@@ -2,9 +2,14 @@
 
 **Owner:** Alhassan Mustafa with Huthaifah | **Status:** Skeleton, to be filled at T-B1/T-C2 (0:30-1:15)
 
-## 1. Stack decision (confirm at kickoff)
-Backend (implemented): Node.js 20+, Express 5, SQLite via better-sqlite3, JWT auth, bcryptjs, multer for uploads.
-Frontend (proposed): React (Vite). Payment is simulated.
+## 1. Stack decision (confirmed by the team)
+| Layer | Choice |
+|-------|--------|
+| Frontend | React (Vite) |
+| Backend | Node.js 20+ with Express 5 (implemented in `backend/`) |
+| Database | SQL: SQLite for development (better-sqlite3). The schema is plain SQL in `backend/src/config/schema.sql` |
+| Auth | JWT + bcrypt |
+| Payment | Simulated |
 
 ## 2. Architecture overview
 ## 3. Data model
