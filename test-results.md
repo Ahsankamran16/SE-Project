@@ -1,7 +1,7 @@
 # Test Results
 
-**Owner:** Abdur Rehman (QA) | **Status:** In progress (backend API tested; frontend not merged yet)
-**Last run:** 2026-12-13, branch `Abdur-Working` (based on `Huthaifah-Working` @ `ca076bf`)
+**Owner:** Abdur Rehman (QA) | **Status:** In progress. Backend and reviewer pages tested; customer pages, owner pages and score configuration not pushed yet.
+**Last full regression:** 2026-12-13, branch `Abdur-Working` (based on `Huthaifah-Working` @ `ca076bf`)
 
 ## 1. Test plan (scope, tools, environments)
 
@@ -21,6 +21,7 @@
 |-------|------|------|-------|
 | API integration | Every endpoint, status code, role guard, state change | Node built-in test runner (`node --test`) + `fetch` against an in-memory SQLite server | `backend/tests/*.test.js` |
 | Unit | Scoring and top-3 ranking | `node --test` | `backend/tests/report.test.js` |
+| Security and robustness | Token tampering, role escalation, injection, uploads, input limits, payment tampering, headers | `node --test`; open defects run as `todo` | `backend/tests/qa-security.test.js` |
 | UI end-to-end (automated) | Reviewer pages in a real browser against a real backend with a fresh database | Playwright (`@playwright/test`), installed Microsoft Edge | `frontend/e2e/*.spec.js`, section 2.6 |
 | UI (manual) | Page flows per role, form validation, loading and error states | Browser, demo accounts | Section 2, TC-UI-* |
 | End-to-end (manual) | Customer pays and submits, reviewer scores and releases, customer reads report | Browser, demo accounts | TC-E2E-01 |
@@ -127,7 +128,29 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 
 Mutation check: with the UI score limit changed from 100 to 200, TC-E2E-REV-02 fails as expected (then restored).
 
-### 2.7 Planned (not run yet)
+### 2.7 Security and robustness (`tests/qa-security.test.js`, exploratory, T-E5)
+FAIL rows are open defects. They are automated as `todo` tests: they run on every `npm test` and turn into normal passing tests once fixed.
+
+| ID | Requirement | Steps | Expected | Result | Tester | Date |
+|----|-------------|-------|----------|--------|--------|------|
+| TC-SEC-01 | NFR security | Call /auth/me with a forged token, an unsigned (alg none) token, an expired token, garbage, and "Bearer" alone | 401 for all | PASS | Abdur | 2026-12-13 |
+| TC-SEC-02 | FR-ROLE | Customer token whose payload claims business_owner | Role read from the database: customer dashboard; reviewer queue 403 | PASS | Abdur | 2026-12-13 |
+| TC-SEC-03 | NFR security | GET /applications?status=' OR 1=1 -- | No rows leaked; no SQL error | PASS | Abdur | 2026-12-13 |
+| TC-SEC-04 | NFR uploads | Upload a file named ../../evil.pdf | Saved as evil.pdf; stored under a random UUID name in the upload folder | PASS | Abdur | 2026-12-13 |
+| TC-SEC-05 | FR-CUST payment | Pay with amount_cents 1 and currency PKR in the body | Server fee and currency used (9900 USD) | PASS | Abdur | 2026-12-13 |
+| TC-SEC-06 | FR-ROLE | Reviewer scores with an internal note; customer opens the application | No assessment and no note in the customer response | PASS | Abdur | 2026-12-13 |
+| TC-SEC-07 | FR-ROLE | Owner lists documents, then tries claim, score, generate | 200 for read; 403 for each reviewer action | PASS | Abdur | 2026-12-13 |
+| TC-SEC-08 | NFR passwords | Read /auth/me and an application as staff | No password field or bcrypt hash in any response | PASS | Abdur | 2026-12-13 |
+| TC-SEC-09 | FR-AUTH-05 | Start with ALLOW_ROLE_SIGNUP unset; read .env.example | Role signup off by default and in the example file | FAIL (DEF-04) | Abdur | 2026-12-13 |
+| TC-SEC-10 | NFR robustness | POST a 2 MB JSON body | 413 Payload Too Large | FAIL (DEF-05) | Abdur | 2026-12-13 |
+| TC-SEC-11 | NFR validation | Title of 100,000 chars; name of 10,000 chars; unknown profile field | 400 for each | FAIL (DEF-06) | Abdur | 2026-12-13 |
+| TC-SEC-12 | NFR validation | GET /applications?status=bogus | 400 | FAIL (DEF-07) | Abdur | 2026-12-13 |
+| TC-SEC-13 | NFR uploads | Upload "MZ..." (not a PDF) as evil.pdf with type application/pdf | 400 | FAIL (DEF-08) | Abdur | 2026-12-13 |
+| TC-SEC-14 | NFR passwords | Sign up with a 78-character password | 400 (bcrypt only uses the first 72 bytes) | FAIL (DEF-09) | Abdur | 2026-12-13 |
+| TC-SEC-15 | NFR security | 30 wrong logins for one account | 429 after a few attempts | FAIL (DEF-10) | Abdur | 2026-12-13 |
+| TC-SEC-16 | NFR security | GET /api/health and read headers | X-Content-Type-Options: nosniff (and no X-Powered-By) | FAIL (DEF-11) | Abdur | 2026-12-13 |
+
+### 2.8 Planned (not run yet)
 | ID | Requirement | Steps | Expected | Result | Tester | Date |
 |----|-------------|-------|----------|--------|--------|------|
 | TC-OWN-01 | FR-OWN | Owner edits criteria weights and saves | Saved; new reports use new weights; released reports unchanged | NOT RUN (T-B3) | | |
@@ -151,23 +174,40 @@ Mutation check: with the UI score limit changed from 100 to 200, TC-E2E-REV-02 f
 | DEF-01 | A second reviewer can generate and release the report of an application another reviewer has claimed and scored. `reviewer_id` is then overwritten. Repro: reviewer A claims and scores; reviewer B calls `POST /applications/:id/report/generate` (201) and `/report/release` (200). Fix: in `reportController.generate` and `release`, reject with 409 `ASSIGNED_TO_OTHER` when `status = in_review` and `reviewer_id` is another user (`assertWorkable` in `reviewerController.js` does this check). | Major | Huthaifah (T-C6); fixed by Abdur | Fixed, retested (TC-REV-12) 2026-12-13 |
 | DEF-02 | For a rejected application, `GET /applications/:id/report` tells the customer "Your report has not been released yet. It is released after an assessor reviews it." That is misleading: it will never be released. Suggest a separate message (or 409 `APPLICATION_REJECTED`) when status is `rejected`. | Minor | Huthaifah (T-C6); fixed by Abdur | Fixed: customer now gets 409 `APPLICATION_REJECTED`; retested (TC-REV-10) 2026-12-13 |
 | DEF-03 | Scoring ties: a strong profile (age 29, master, 6 years, advanced language, 22,000 USD) scores 100 for Canada, Australia and Germany, so the top 3 order is not meaningful. Seen on the review page for demo application #1. Suggest finer fit steps or a tie-breaker. | Minor | Alhassan (T-B3) | Open |
+| DEF-04 | Anyone can sign up as reviewer or business_owner: `ALLOW_ROLE_SIGNUP` defaults to true in `config/env.js` and is true in `.env.example`. Breaks FR-AUTH-05 (staff accounts created by the owner only). Repro: `POST /auth/signup` with `role: "business_owner"` returns 201. Fix: default false, set false in `.env.example`; keep true only for local demo. Test: TC-SEC-09. | **Critical** | Huthaifah (T-C3) | Open |
+| DEF-05 | A JSON body over 1 MB returns 500 INTERNAL instead of 413. `errorHandler` does not handle `entity.too.large`. Test: TC-SEC-10. | Minor | Huthaifah (T-C3) | Open |
+| DEF-06 | No maximum length on text input: title of 100,000 chars and name of 10,000 chars accepted; unknown profile fields of any size are stored. Fix: max lengths (for example title 120, name 100, text fields 2000) and reject unknown profile keys. Test: TC-SEC-11. | Minor | Alhassan (T-B4 validation) with Huthaifah | Open |
+| DEF-07 | `GET /applications?status=bogus` returns 200 with an empty list instead of 400. Test: TC-SEC-12. | Minor | Huthaifah (T-C4) | Open |
+| DEF-08 | Uploads are checked by extension and declared type only. A non-PDF file named `.pdf` is accepted (no content check, no virus-scan placeholder, NFR-03). Fix: check the first bytes (`%PDF`, PNG, JPEG signatures). Test: TC-SEC-13. | Minor | Huthaifah (T-C4) | Open |
+| DEF-09 | Passwords longer than 72 bytes are accepted, but bcrypt only uses the first 72, so a different password with the same first 72 characters logs in. Fix: reject passwords over 72 bytes. Test: TC-SEC-14. | Minor | Huthaifah (T-C3) | Open |
+| DEF-10 | No login rate limit: 30 wrong passwords in a row all return 401 and the right password still works at once. Fix: limit failed logins per email/IP (429). Test: TC-SEC-15. | Minor | Huthaifah (T-C3) | Open |
+| DEF-11 | No security headers (`X-Content-Type-Options`, `Content-Security-Policy`, etc.). Fix: add `helmet`. Test: TC-SEC-16. | Minor | Huthaifah (T-C1) | Open |
 
 ## 4. Summary (pass/fail counts, open risks)
-| Suite | Cases | Pass | Fail |
-|-------|-------|------|------|
-| auth.test.js | 9 | 9 | 0 |
-| applications.test.js | 11 | 11 | 0 |
-| dashboard.test.js | 4 | 4 | 0 |
-| report.test.js | 6 | 6 | 0 |
-| reviewer.test.js | 12 | 12 | 0 |
-| **Total API** | **42** | **42** | **0** |
-| e2e/reviewer.spec.js (browser) | 5 | 5 | 0 |
-| **Total automated** | **47** | **47** | **0** |
+Full regression on 2026-12-13: `npm test` in backend, `npm run build` and `npm run test:e2e` in frontend.
 
-Manual UI cases for the reviewer pages: 7 run, 7 pass (TC-UI-03a to g, run in the browser against the local backend with 3 demo applications).
-Planned cases: 7 not run (waiting for score config API, customer and owner pages, and optional AI agent).
+| Suite | Cases | Pass | Fail | Open defect (todo) |
+|-------|-------|------|------|--------------------|
+| auth.test.js | 9 | 9 | 0 | 0 |
+| applications.test.js | 11 | 11 | 0 | 0 |
+| dashboard.test.js | 4 | 4 | 0 | 0 |
+| report.test.js | 6 | 6 | 0 | 0 |
+| reviewer.test.js | 12 | 12 | 0 | 0 |
+| qa-security.test.js | 16 | 8 | 0 | 8 |
+| **Total API** | **58** | **50** | **0** | **8** |
+| e2e/reviewer.spec.js (browser) | 5 | 5 | 0 | 0 |
+| **Total automated** | **63** | **55** | **0** | **8** |
+
+Manual UI cases for the reviewer pages: 7 run, 7 pass (TC-UI-03a to g).
+Planned cases: 7 not run (waiting for score configuration API, customer and owner pages, and the optional AI agent).
+
+**Defects:** 11 found. 2 fixed and retested (DEF-01 Major, DEF-02 Minor). 9 open: 1 Critical (DEF-04), 8 Minor (DEF-03, DEF-05 to DEF-11).
+
+**Release readiness (exit criteria, section 1.5):** not met yet.
+- DEF-04 (Critical) must be fixed before release.
+- Customer pages, owner pages and score configuration are not pushed, so TC-UI-01, 02, 04, TC-OWN-01, 02 and the full walkthrough TC-E2E-01 have not run.
 
 **Open risks**
-- Frontend not merged yet; no UI or E2E case has run.
-- Score configuration API (T-B3) not merged; scoring uses seeded default weights.
+- Frontend for customer and owner not pushed yet; the shared shell in `frontend/` may conflict with Zaid's scaffold (T-D1) at merge.
+- Score configuration API (T-B3) not merged; scoring uses seeded default weights, and DEF-03 makes the top-3 order unreliable for strong profiles.
 - Numbered FR IDs not final; traceability links are by FR group for now.
