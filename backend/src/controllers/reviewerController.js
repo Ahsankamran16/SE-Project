@@ -1,24 +1,11 @@
 // Reviewer API (T-E3, FR-REV): work queue, claim, review data, assessment score, reject.
 // Report generation and release live in reportController (T-C6).
 const { badRequest, conflict } = require('../middleware/errors');
-const { getVisibleApplication } = require('../services/access');
+const { getVisibleApplication, assertWorkable } = require('../services/access');
 const { validateProfile } = require('../services/profileRules');
 
 const QUEUE_SCOPES = ['waiting', 'mine', 'done'];
 const MAX_TEXT = 2000;
-
-/**
- * A reviewer may work on an application that is waiting (submitted) or that they have claimed.
- * Throws 409 for finished applications and for applications claimed by another reviewer.
- */
-function assertWorkable(application, user) {
-  if (application.status === 'released') throw conflict('The report is already released; the assessment is final', 'ALREADY_RELEASED');
-  if (application.status === 'rejected') throw conflict('This application was rejected', 'ALREADY_REJECTED');
-  if (!['submitted', 'in_review'].includes(application.status)) throw conflict(`Cannot review an application in status "${application.status}"`, 'INVALID_STATUS');
-  if (application.status === 'in_review' && application.reviewer_id && application.reviewer_id !== user.id) {
-    throw conflict('Another reviewer is already working on this application', 'ASSIGNED_TO_OTHER');
-  }
-}
 
 function optionalText(value, field, errors) {
   if (value === undefined || value === null) return '';
@@ -129,4 +116,4 @@ function reject(req, res) {
   res.json({ application: models.applications.findById(application.id) });
 }
 
-module.exports = { queue, claim, reviewData, getAssessment, saveAssessment, reject, assertWorkable };
+module.exports = { queue, claim, reviewData, getAssessment, saveAssessment, reject };

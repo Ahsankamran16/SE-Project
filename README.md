@@ -27,7 +27,7 @@ cd backend
 npm install
 cp .env.example .env     # on Windows PowerShell: Copy-Item .env.example .env
 npm start                # http://localhost:4000/api   (npm run dev to auto-restart)
-npm test                 # 41 tests, no extra setup
+npm test                 # 42 tests, no extra setup
 ```
 
 The database (SQLite, `backend/data/app.db`) and upload folder are created on first start, with default scoring

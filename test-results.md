@@ -89,7 +89,8 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 | TC-REV-07 | FR-REV | PUT assessment with score -1, 101, "80", null, missing, NaN; bad comments | 400 per field; application not claimed | PASS | Abdur | 2026-12-13 |
 | TC-REV-08 | FR-REV | Save score 72.46 with notes, then update to 90; read as owner | 72.5 saved, trimmed notes, auto-claim; one row, 90; owner reads; customer / owner write 403 | PASS | Abdur | 2026-12-13 |
 | TC-REV-09 | FR-REV, FR-RPT | Claim, score, generate, release; customer reads report; edit score after | can_release true; customer 200 with 3 places and score; edit 409 ALREADY_RELEASED; listed in done | PASS | Abdur | 2026-12-13 |
-| TC-REV-10 | FR-REV | Reject with short reason, as customer, valid; then customer view, generate, reject again, claim | 400, 403, rejected with reason; customer sees reason; report 403; 409s | PASS | Abdur | 2026-12-13 |
+| TC-REV-10 | FR-REV | Reject with short reason, as customer, valid; then customer view, generate, reject again, claim | 400, 403, rejected with reason; customer sees reason; report 409 APPLICATION_REJECTED; 409s | PASS | Abdur | 2026-12-13 |
+| TC-REV-12 | FR-REV | DEF-01 regression: reviewer 2 generates and releases reviewer 1's claimed application | 409 ASSIGNED_TO_OTHER both; status, reviewer and report author unchanged; reviewer 1 can still release | PASS | Abdur | 2026-12-13 |
 | TC-REV-11 | FR-DASH | Reviewer 2 scores a waiting application | Dashboard my_in_review and my_assessments_scored +1 | PASS | Abdur | 2026-12-13 |
 
 ### 2.4 Report, release gate, scoring (`tests/report.test.js`)
@@ -130,8 +131,8 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 ## 3. Defect log
 | ID | Description | Severity | Owner | Status |
 |----|-------------|----------|-------|--------|
-| DEF-01 | A second reviewer can generate and release the report of an application another reviewer has claimed and scored. `reviewer_id` is then overwritten. Repro: reviewer A claims and scores; reviewer B calls `POST /applications/:id/report/generate` (201) and `/report/release` (200). Fix: in `reportController.generate` and `release`, reject with 409 `ASSIGNED_TO_OTHER` when `status = in_review` and `reviewer_id` is another user (`assertWorkable` in `reviewerController.js` does this check). | Major | Huthaifah (T-C6) | Open |
-| DEF-02 | For a rejected application, `GET /applications/:id/report` tells the customer "Your report has not been released yet. It is released after an assessor reviews it." That is misleading: it will never be released. Suggest a separate message (or 409 `APPLICATION_REJECTED`) when status is `rejected`. | Minor | Huthaifah (T-C6) | Open |
+| DEF-01 | A second reviewer can generate and release the report of an application another reviewer has claimed and scored. `reviewer_id` is then overwritten. Repro: reviewer A claims and scores; reviewer B calls `POST /applications/:id/report/generate` (201) and `/report/release` (200). Fix: in `reportController.generate` and `release`, reject with 409 `ASSIGNED_TO_OTHER` when `status = in_review` and `reviewer_id` is another user (`assertWorkable` in `reviewerController.js` does this check). | Major | Huthaifah (T-C6); fixed by Abdur | Fixed, retested (TC-REV-12) 2026-12-13 |
+| DEF-02 | For a rejected application, `GET /applications/:id/report` tells the customer "Your report has not been released yet. It is released after an assessor reviews it." That is misleading: it will never be released. Suggest a separate message (or 409 `APPLICATION_REJECTED`) when status is `rejected`. | Minor | Huthaifah (T-C6); fixed by Abdur | Fixed: customer now gets 409 `APPLICATION_REJECTED`; retested (TC-REV-10) 2026-12-13 |
 | DEF-03 | Scoring ties: a strong profile (age 29, master, 6 years, advanced language, 22,000 USD) scores 100 for Canada, Australia and Germany, so the top 3 order is not meaningful. Seen on the review page for demo application #1. Suggest finer fit steps or a tie-breaker. | Minor | Alhassan (T-B3) | Open |
 
 ## 4. Summary (pass/fail counts, open risks)
@@ -141,14 +142,13 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 | applications.test.js | 11 | 11 | 0 |
 | dashboard.test.js | 4 | 4 | 0 |
 | report.test.js | 6 | 6 | 0 |
-| reviewer.test.js | 11 | 11 | 0 |
-| **Total automated** | **41** | **41** | **0** |
+| reviewer.test.js | 12 | 12 | 0 |
+| **Total automated** | **42** | **42** | **0** |
 
 Manual UI cases for the reviewer pages: 7 run, 7 pass (TC-UI-03a to g, run in the browser against the local backend with 3 demo applications).
 Planned cases: 7 not run (waiting for score config API, customer and owner pages, and optional AI agent).
 
 **Open risks**
-- DEF-01 (Major) lets reviewers overwrite each other's work; fix before release.
 - Frontend not merged yet; no UI or E2E case has run.
 - Score configuration API (T-B3) not merged; scoring uses seeded default weights.
 - Numbered FR IDs not final; traceability links are by FR group for now.

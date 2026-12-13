@@ -54,8 +54,8 @@ Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / r
 | DELETE /documents/:docId | customer | | 204 (draft/paid only) |
 | POST /applications/:id/submit | customer | | {application} (needs payment, full profile, 1+ document) |
 | POST /applications/:id/report/generate | reviewer | | 201 {report} with top 3 places (draft, hidden from customer) |
-| GET /applications/:id/report | any | | {report, assessment}. Customer gets 403 until released |
-| POST /applications/:id/report/release | reviewer | | {report, application}. Needs a generated report and an assessment score |
+| GET /applications/:id/report | any | | {report, assessment}. Customer gets 403 until released, 409 APPLICATION_REJECTED if rejected |
+| POST /applications/:id/report/release | reviewer | | {report, application}. Needs a generated report and an assessment score; only the assigned reviewer (409 ASSIGNED_TO_OTHER) |
 | GET /dashboard | any | | {role, dashboard} (shape depends on role) |
 | GET /reviewer/queue?scope= | reviewer | scope: waiting (default) / mine / done | {scope, counts {waiting, mine, done}, applications} (id, title, status, customer_name, document_count, assessment_score, has_report) |
 | POST /applications/:id/claim | reviewer | | {application} (submitted -> in_review, assigned to caller; repeat is 200) |

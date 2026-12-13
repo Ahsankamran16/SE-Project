@@ -180,7 +180,10 @@ test('TC-REV-10 reject: needs a reason; customer sees status and reason; no repo
   const mine = await ctx.api('GET', `/applications/${id}`, { token: ctx.tokens.customer });
   assert.equal(mine.body.application.status, 'rejected');
   assert.equal(mine.body.application.rejection_reason, 'Passport copy is unreadable and expired');
-  assert.equal((await ctx.api('GET', `/applications/${id}/report`, { token: ctx.tokens.customer })).status, 403);
+  // DEF-02: the customer is told the application was rejected, not "not released yet"
+  const rep = await ctx.api('GET', `/applications/${id}/report`, { token: ctx.tokens.customer });
+  assert.equal(rep.status, 409);
+  assert.equal(rep.body.error.code, 'APPLICATION_REJECTED');
   assert.equal((await ctx.api('POST', `/applications/${id}/report/generate`, { token: r })).status, 409);
   assert.equal((await ctx.api('POST', `/applications/${id}/reject`, { token: r, body: { reason: 'Rejecting a second time' } })).body.error.code, 'ALREADY_REJECTED');
   assert.equal((await ctx.api('POST', `/applications/${id}/claim`, { token: r })).status, 409);
@@ -193,4 +196,29 @@ test('TC-REV-11 dashboards count reviewer work', async () => {
   const after = (await ctx.api('GET', '/dashboard', { token: reviewer2 })).body.dashboard;
   assert.equal(after.my_in_review, before.my_in_review + 1);
   assert.equal(after.my_assessments_scored, before.my_assessments_scored + 1);
+});
+
+test('TC-REV-12 DEF-01 regression: another reviewer cannot generate or release a claimed application', async () => {
+  const { id } = await submittedApplication(ctx);
+  const r = ctx.tokens.reviewer;
+  await ctx.api('PUT', `/applications/${id}/assessment`, { token: r, body: { score: 80 } });
+  const owner = ctx.db.prepare('SELECT reviewer_id FROM applications WHERE id = ?').get(id).reviewer_id;
+
+  const gen = await ctx.api('POST', `/applications/${id}/report/generate`, { token: reviewer2 });
+  assert.equal(gen.status, 409);
+  assert.equal(gen.body.error.code, 'ASSIGNED_TO_OTHER');
+
+  assert.equal((await ctx.api('POST', `/applications/${id}/report/generate`, { token: r })).status, 201);
+  const rel = await ctx.api('POST', `/applications/${id}/report/release`, { token: reviewer2 });
+  assert.equal(rel.status, 409);
+  assert.equal(rel.body.error.code, 'ASSIGNED_TO_OTHER');
+
+  const row = ctx.db.prepare('SELECT status, reviewer_id FROM applications WHERE id = ?').get(id);
+  assert.deepEqual(row, { status: 'in_review', reviewer_id: owner });
+  const report = ctx.db.prepare('SELECT generated_by, released_at FROM reports WHERE application_id = ?').get(id);
+  assert.equal(report.generated_by, owner);
+  assert.equal(report.released_at, null);
+
+  // the assigned reviewer can still release
+  assert.equal((await ctx.api('POST', `/applications/${id}/report/release`, { token: r })).status, 200);
 });
