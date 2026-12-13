@@ -1,0 +1,31 @@
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '..', '..', '.env'), quiet: true });
+
+const bool = (v, d) => (v === undefined ? d : String(v).toLowerCase() === 'true');
+
+/** Build the runtime config. `overrides` lets tests inject values. */
+function loadConfig(overrides = {}) {
+  const root = path.join(__dirname, '..', '..');
+  const env = process.env;
+  const cfg = {
+    port: Number(env.PORT) || 4000,
+    nodeEnv: env.NODE_ENV || 'development',
+    jwtSecret: env.JWT_SECRET || 'dev-only-insecure-secret',
+    jwtExpiresIn: env.JWT_EXPIRES_IN || '12h',
+    dbPath: env.DB_PATH ? path.resolve(root, env.DB_PATH) : path.join(root, 'data', 'app.db'),
+    uploadDir: env.UPLOAD_DIR ? path.resolve(root, env.UPLOAD_DIR) : path.join(root, 'uploads'),
+    corsOrigin: (env.CORS_ORIGIN || 'http://localhost:5173').split(','),
+    assessmentFeeCents: Number(env.ASSESSMENT_FEE_CENTS) || 9900,
+    currency: 'USD',
+    allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, true),
+    seedDemo: bool(env.SEED_DEMO, true),
+    maxUploadBytes: 5 * 1024 * 1024,
+    ...overrides,
+  };
+  if (cfg.nodeEnv === 'production' && cfg.jwtSecret === 'dev-only-insecure-secret') {
+    throw new Error('JWT_SECRET must be set in production');
+  }
+  return cfg;
+}
+
+module.exports = { loadConfig };
