@@ -138,7 +138,7 @@ Roles are balanced: documentation-heavy people (Ahsan, Alhassan) take a feature 
 | T-E1 test plan, test tooling | Done (test-results.md sections 1-2; `node --test`) |
 | T-E2 fixtures, auth smoke tests | Done (tests/helpers.js fixtures; auth suite passes) |
 | T-E3 reviewer API | Done, tested (11 cases, branch `Abdur-Working`); DEF-01, DEF-02 logged for T-C6 |
-| T-E4 reviewer pages | Not started (waiting for frontend scaffold, T-D1) |
+| T-E4 reviewer pages | Done, tested manually (queue, review page, score, report, release, reject). Includes a minimal Vite + React shell (login, route guards, API client) until T-D1 lands; reviewer code is in `frontend/src/pages/reviewer` |
 | Everything else | Not started |
 
 Notes on overlap with other owners:

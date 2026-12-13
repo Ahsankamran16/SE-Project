@@ -116,7 +116,13 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 | TC-OWN-02 | FR-ROLE | Reviewer / customer call score config API | 403 | NOT RUN (T-B3) | | |
 | TC-UI-01 | FR-ROLE | Log in as each demo user | Lands on own role dashboard; other role pages redirect | NOT RUN (frontend) | | |
 | TC-UI-02 | FR-CUST | Customer creates, pays, uploads, submits in the UI | Each step shows status; errors shown per field | NOT RUN (frontend) | | |
-| TC-UI-03 | FR-REV | Reviewer queue, review page, score form, reject, release in the UI | Buttons follow `actions` from the API | NOT RUN (T-E4) | | |
+| TC-UI-03a | FR-REV | Log in as reviewer; open queue; switch Waiting / My reviews / Completed | Lands on /reviewer; counts and rows match the API; empty-state text when a tab is empty | PASS (manual) | Abdur | 2026-12-13 |
+| TC-UI-03b | FR-REV | Claim from queue; review page shows profile, checks, documents | Opens detail as In review; checks green for a complete application; document download returns the PDF | PASS (manual) | Abdur | 2026-12-13 |
+| TC-UI-03c | FR-REV | Save score empty, then 150, then 82.5 with comments and recommendation | Inline error for empty and 150 (no request sent); 82.5 saved, "Last saved by" shown | PASS (manual) | Abdur | 2026-12-13 |
+| TC-UI-03d | FR-REV, FR-RPT | Generate report, then Approve and release (confirm) | Top 3 places shown as draft; release enabled only with report + score; after release status Released and form locked | PASS (manual) | Abdur | 2026-12-13 |
+| TC-UI-03e | FR-REV | Reject a waiting application: empty reason, then valid reason (confirm) | Reject disabled under 10 chars; status Rejected, reason shown; listed in Completed | PASS (manual) | Abdur | 2026-12-13 |
+| TC-UI-03f | FR-ROLE | Log in as customer and open /reviewer/applications/1 | Redirected to /customer | PASS (manual) | Abdur | 2026-12-13 |
+| TC-UI-03g | NFR | Review page and queue at 375 px width | Detail columns stack; queue table scrolls sideways; no console errors | PASS (manual) | Abdur | 2026-12-13 |
 | TC-UI-04 | FR-OWN | Owner score configuration page | Validation, save, reload shows saved values | NOT RUN (T-A3) | | |
 | TC-E2E-01 | All | Customer to reviewer to customer full walkthrough | Customer sees released report with 3 places | NOT RUN | | |
 | TC-AI-01 | FR-AI | Reviewer requests AI draft | Draft labelled, not released, reviewer must approve | NOT RUN (optional T-B5) | | |
@@ -126,6 +132,7 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 |----|-------------|----------|-------|--------|
 | DEF-01 | A second reviewer can generate and release the report of an application another reviewer has claimed and scored. `reviewer_id` is then overwritten. Repro: reviewer A claims and scores; reviewer B calls `POST /applications/:id/report/generate` (201) and `/report/release` (200). Fix: in `reportController.generate` and `release`, reject with 409 `ASSIGNED_TO_OTHER` when `status = in_review` and `reviewer_id` is another user (`assertWorkable` in `reviewerController.js` does this check). | Major | Huthaifah (T-C6) | Open |
 | DEF-02 | For a rejected application, `GET /applications/:id/report` tells the customer "Your report has not been released yet. It is released after an assessor reviews it." That is misleading: it will never be released. Suggest a separate message (or 409 `APPLICATION_REJECTED`) when status is `rejected`. | Minor | Huthaifah (T-C6) | Open |
+| DEF-03 | Scoring ties: a strong profile (age 29, master, 6 years, advanced language, 22,000 USD) scores 100 for Canada, Australia and Germany, so the top 3 order is not meaningful. Seen on the review page for demo application #1. Suggest finer fit steps or a tie-breaker. | Minor | Alhassan (T-B3) | Open |
 
 ## 4. Summary (pass/fail counts, open risks)
 | Suite | Cases | Pass | Fail |
@@ -137,7 +144,8 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 | reviewer.test.js | 11 | 11 | 0 |
 | **Total automated** | **41** | **41** | **0** |
 
-Manual and planned cases: 8 not run (waiting for score config API, frontend and optional AI agent).
+Manual UI cases for the reviewer pages: 7 run, 7 pass (TC-UI-03a to g, run in the browser against the local backend with 3 demo applications).
+Planned cases: 7 not run (waiting for score config API, customer and owner pages, and optional AI agent).
 
 **Open risks**
 - DEF-01 (Major) lets reviewers overwrite each other's work; fix before release.
