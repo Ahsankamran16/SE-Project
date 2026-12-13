@@ -7,3 +7,5 @@ backend/uploads/*
 dist/
 .claude/
 backend/data/
+frontend/e2e/.results/
+frontend/playwright-report/

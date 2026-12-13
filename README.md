@@ -52,4 +52,11 @@ npm install
 npm run dev              # http://localhost:5173  (/api is proxied to http://localhost:4000)
 ```
 
+End-to-end tests (Playwright, uses the installed Microsoft Edge; starts its own servers on 4100 / 5174):
+
+```bash
+cd frontend
+npm run test:e2e
+```
+
 Log in with a demo account above. Reviewer pages: `/reviewer` (queue) and `/reviewer/applications/:id` (review).

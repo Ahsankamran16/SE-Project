@@ -21,6 +21,7 @@
 |-------|------|------|-------|
 | API integration | Every endpoint, status code, role guard, state change | Node built-in test runner (`node --test`) + `fetch` against an in-memory SQLite server | `backend/tests/*.test.js` |
 | Unit | Scoring and top-3 ranking | `node --test` | `backend/tests/report.test.js` |
+| UI end-to-end (automated) | Reviewer pages in a real browser against a real backend with a fresh database | Playwright (`@playwright/test`), installed Microsoft Edge | `frontend/e2e/*.spec.js`, section 2.6 |
 | UI (manual) | Page flows per role, form validation, loading and error states | Browser, demo accounts | Section 2, TC-UI-* |
 | End-to-end (manual) | Customer pays and submits, reviewer scores and releases, customer reads report | Browser, demo accounts | TC-E2E-01 |
 
@@ -37,7 +38,12 @@ Each API test starts a fresh server on a random port with an in-memory database,
 cd backend
 npm ci
 npm test
+
+cd ../frontend
+npm ci
+npm run test:e2e      # starts its own backend (port 4100, temp DB) and frontend (5174)
 ```
+E2E uses the installed Edge (`channel: msedge`). Set `E2E_CHANNEL=chrome` to use Chrome instead.
 
 ### 1.5 Entry and exit criteria
 - **Entry:** module merged to the integration branch and the contract in `design.md` section 5 is up to date.
@@ -110,7 +116,18 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 | TC-DASH-02 | FR-DASH | New customer dashboard; no token | Empty own data; 401 | PASS | Abdur | 2026-12-13 |
 | TC-GEN-01 | NFR | Unknown route; malformed JSON | JSON 404; 400 BAD_JSON, not 500 | PASS | Abdur | 2026-12-13 |
 
-### 2.6 Planned (not run yet)
+### 2.6 Reviewer pages end to end (`frontend/e2e/reviewer.spec.js`)
+| ID | Requirement | Steps | Expected | Result | Tester | Date |
+|----|-------------|-------|----------|--------|--------|------|
+| TC-E2E-REV-01 | FR-REV, FR-ROLE | Reviewer logs in; customer logs in and opens /reviewer | Reviewer lands on queue, new application in Waiting with Claim; customer redirected to /customer | PASS | Abdur | 2026-12-13 |
+| TC-E2E-REV-02 | FR-REV, FR-RPT | Claim; save empty and 150; save 77.5 with notes; generate; release | Inline score errors; saved; release disabled until report; 3 places; Released and form locked; customer API reads report with score 77.5; listed in Completed | PASS | Abdur | 2026-12-13 |
+| TC-E2E-REV-03 | FR-REV | Reject with no reason, 9 chars, then valid reason | Reject disabled until 10 chars; Rejected with reason; customer API shows status and reason | PASS | Abdur | 2026-12-13 |
+| TC-E2E-REV-04 | FR-REV | Reviewer 2 opens an application reviewer 1 claimed | Not in Waiting; read-only notice; score disabled; no action buttons | PASS | Abdur | 2026-12-13 |
+| TC-E2E-REV-05 | FR-REV | Open /reviewer/applications/999999 | "Application not available" message; Back to queue works | PASS | Abdur | 2026-12-13 |
+
+Mutation check: with the UI score limit changed from 100 to 200, TC-E2E-REV-02 fails as expected (then restored).
+
+### 2.7 Planned (not run yet)
 | ID | Requirement | Steps | Expected | Result | Tester | Date |
 |----|-------------|-------|----------|--------|--------|------|
 | TC-OWN-01 | FR-OWN | Owner edits criteria weights and saves | Saved; new reports use new weights; released reports unchanged | NOT RUN (T-B3) | | |
@@ -143,7 +160,9 @@ Result: PASS / FAIL / BLOCKED / NOT RUN. Automated cases: the test name in the s
 | dashboard.test.js | 4 | 4 | 0 |
 | report.test.js | 6 | 6 | 0 |
 | reviewer.test.js | 12 | 12 | 0 |
-| **Total automated** | **42** | **42** | **0** |
+| **Total API** | **42** | **42** | **0** |
+| e2e/reviewer.spec.js (browser) | 5 | 5 | 0 |
+| **Total automated** | **47** | **47** | **0** |
 
 Manual UI cases for the reviewer pages: 7 run, 7 pass (TC-UI-03a to g, run in the browser against the local backend with 3 demo applications).
 Planned cases: 7 not run (waiting for score config API, customer and owner pages, and optional AI agent).
