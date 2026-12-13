@@ -135,6 +135,10 @@ Roles are balanced: documentation-heavy people (Ahsan, Alhassan) take a feature 
 | T-C6 report generation + release gate | Done, tested (uses default scoring engine, see note) |
 | T-C7 integration and bug fixes | Waiting for the frontend and reviewer API |
 | T-C8 run docs, tag v1.0 | README run instructions done; tag pending |
+| T-E1 test plan, test tooling | Done (test-results.md sections 1-2; `node --test`) |
+| T-E2 fixtures, auth smoke tests | Done (tests/helpers.js fixtures; auth suite passes) |
+| T-E3 reviewer API | Done, tested (11 cases, branch `Abdur-Working`); DEF-01, DEF-02 logged for T-C6 |
+| T-E4 reviewer pages | Not started (waiting for frontend scaffold, T-D1) |
 | Everything else | Not started |
 
 Notes on overlap with other owners:

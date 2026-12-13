@@ -28,7 +28,9 @@ Source of truth: `backend/src/config/schema.sql`.
 
 Customer profile fields: full_name, age, nationality, current_country, education_level (high_school, diploma, bachelor, master, phd), years_experience, occupation, language_level (none, basic, intermediate, advanced, native), savings_usd.
 ## 4. Application status workflow
-`draft` -> (payment) `paid` -> (submit: needs complete profile + 1 document) `submitted` -> (reviewer generates report) `in_review` -> (reviewer releases) `released`, or `rejected` (reviewer API, T-E3).
+`draft` -> (payment) `paid` -> (submit: needs complete profile + 1 document) `submitted` -> (reviewer claims, scores or generates the report) `in_review` -> (reviewer releases) `released`, or (reviewer rejects with a reason, from submitted or in_review) `rejected`.
+- A reviewer works only on applications that are waiting (`submitted`) or that they claimed. Claimed by someone else: 409 `ASSIGNED_TO_OTHER`.
+- `applications.rejection_reason` holds the reviewer's reason; the customer sees it on the application.
 - Editing and document changes are allowed only in draft/paid.
 - Reviewers and the owner never see draft or paid applications.
 - Dashboard meaning: **done** = released + rejected; **in process** = submitted + in_review.
@@ -55,11 +57,16 @@ Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / r
 | GET /applications/:id/report | any | | {report, assessment}. Customer gets 403 until released |
 | POST /applications/:id/report/release | reviewer | | {report, application}. Needs a generated report and an assessment score |
 | GET /dashboard | any | | {role, dashboard} (shape depends on role) |
+| GET /reviewer/queue?scope= | reviewer | scope: waiting (default) / mine / done | {scope, counts {waiting, mine, done}, applications} (id, title, status, customer_name, document_count, assessment_score, has_report) |
+| POST /applications/:id/claim | reviewer | | {application} (submitted -> in_review, assigned to caller; repeat is 200) |
+| GET /applications/:id/review | reviewer, owner | | {application, documents, payment, assessment, report, checks {profile_complete, profile_issues, document_count, document_types, payment_confirmed}, actions {can_claim, can_assess, can_generate_report, can_release, can_reject}} |
+| GET /applications/:id/assessment | reviewer, owner | | {assessment} or {assessment: null} |
+| PUT /applications/:id/assessment | reviewer | score (number 0-100), comments?, recommendation? (max 2000 chars) | {assessment, application}. Claims a waiting application; 409 after release or rejection |
+| POST /applications/:id/reject | reviewer | reason (10-2000 chars) | {application} with status rejected and rejection_reason |
 
 Document types: passport, education_certificate, employment_letter, bank_statement, language_certificate, other.
 
 **Still to build (other owners), using the tables above:**
-- Reviewer API (T-E3, Abdur): write `assessments`, reject an application, claim/queue endpoints.
 - Score config API (T-B3, Alhassan): read/write `score_criteria` and `pathways` for the Business Owner page.
 ## 6. Scoring and top-3 algorithm
 ## 7. UI pages and navigation per role

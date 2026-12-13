@@ -11,6 +11,7 @@ const apps = require('../controllers/applicationController');
 const docs = require('../controllers/documentController');
 const reports = require('../controllers/reportController');
 const dashboard = require('../controllers/dashboardController');
+const review = require('../controllers/reviewerController');
 
 const ALLOWED_TYPES = { 'application/pdf': ['.pdf'], 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] };
 
@@ -69,6 +70,15 @@ module.exports = function buildRouter(config) {
   r.post('/applications/:id/report/generate', authenticate, reviewer, reports.generate);
   r.post('/applications/:id/report/release', authenticate, reviewer, reports.release);
   r.get('/applications/:id/report', authenticate, reports.get);
+
+  // Reviewer (T-E3): queue, claim, review data, assessment score, reject
+  const staff = requireRole('reviewer', 'business_owner');
+  r.get('/reviewer/queue', authenticate, reviewer, review.queue);
+  r.post('/applications/:id/claim', authenticate, reviewer, review.claim);
+  r.get('/applications/:id/review', authenticate, staff, review.reviewData);
+  r.get('/applications/:id/assessment', authenticate, staff, review.getAssessment);
+  r.put('/applications/:id/assessment', authenticate, reviewer, review.saveAssessment);
+  r.post('/applications/:id/reject', authenticate, reviewer, review.reject);
 
   // Dashboards (content depends on the caller's role)
   r.get('/dashboard', authenticate, dashboard.get);

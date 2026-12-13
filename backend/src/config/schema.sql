@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS applications (
   status       TEXT NOT NULL DEFAULT 'draft'
                CHECK (status IN ('draft','paid','submitted','in_review','released','rejected')),
   reviewer_id  INTEGER REFERENCES users(id),
+  rejection_reason TEXT,
   created_at   TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at   TEXT NOT NULL DEFAULT (datetime('now')),
   submitted_at TEXT
