@@ -71,5 +71,18 @@ Document types: passport, education_certificate, employment_letter, bank_stateme
 - Score config API (T-B3, Alhassan): read/write `score_criteria` and `pathways` for the Business Owner page.
 ## 6. Scoring and top-3 algorithm
 ## 7. UI pages and navigation per role
+### Visual theme: "Trust & Authority Navy"
+Chosen to project stability and official credibility for a relocation / immigration service. Defined once in `frontend/src/theme.css`; `styles.css` reads the tokens.
+
+| Role | Name | Hex | Used for |
+|------|------|-----|----------|
+| Primary | Deep Navy | #1B365D | Headers, navigation bar, primary buttons, links |
+| Secondary | Slate Blue | #4A777A | Subheadings (h2), secondary buttons (`.btn-secondary`), step indicators |
+| Accent (CTA) | Warm Amber | #D97706 | Call-to-action buttons (`.btn-cta`), focus outline, nav bar underline |
+| Background | Soft Off-White | #F8FAFC | Main page background |
+| Text | Charcoal | #1E293B | Body copy and form labels |
+
+Accessibility: white on navy 12.1:1, charcoal on off-white 14.0:1, slate on white 5.0:1, charcoal on amber 4.6:1. White text on amber is only 3.2:1, so `.btn-cta` uses charcoal text. Success, warning and error colours are unchanged.
+
 ## 8. Security: password hashing, role guards, upload limits
 ## 9. AI agent (optional) design

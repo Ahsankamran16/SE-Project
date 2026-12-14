@@ -1,0 +1,26 @@
+/* Theme: "Trust & Authority Navy"
+ * For a relocation / immigration consultancy: stability and official credibility.
+ * Change colours HERE only. styles.css reads these tokens.
+ *
+ * Role        Name         Hex      Use
+ * Primary     Deep Navy    #1B365D  Headers, navigation bar, primary buttons, links, brand identity
+ * Secondary   Slate Blue   #4A777A  Subheadings, secondary buttons, step indicators
+ * Accent      Warm Amber   #D97706  Call-to-action buttons ("Check Eligibility", "Book Consultation")
+ * Background  Off-White    #F8FAFC  Main page background (reduces eye strain)
+ * Text        Charcoal     #1E293B  Body copy and form labels
+ *
+ * Contrast (WCAG): white on navy 12.1:1, charcoal on off-white 14.0:1, slate on white 5.0:1,
+ * charcoal on amber 4.6:1. White text on amber is only 3.2:1, so CTA buttons use CHARCOAL text.
+ */
+:root {
+  --brand-navy: #1B365D;
+  --brand-slate: #4A777A;
+  --brand-amber: #D97706;
+  --brand-offwhite: #F8FAFC;
+  --brand-charcoal: #1E293B;
+
+  /* Hover / pressed shades */
+  --brand-navy-dark: #142846;
+  --brand-slate-dark: #3A5F61;
+  --brand-amber-dark: #B45F05;
+}
