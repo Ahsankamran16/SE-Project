@@ -127,4 +127,25 @@ Roles are balanced: documentation-heavy people (Ahsan, Alhassan) take a feature 
 ## 8. Status (update during the work)
 | Task | Status |
 |------|--------|
-| All | Not started |
+| T-C1 repo setup, backend scaffold | Scaffold done; repo pushed to GitHub |
+| T-C2 API contract | Done (design.md section 5) |
+| T-C3 DB schema, seed, auth API | Done, tested |
+| T-C4 applications, uploads, mock payment | Done, tested |
+| T-C5 dashboard stats API | Done, tested |
+| T-C6 report generation + release gate | Done, tested (uses default scoring engine, see note) |
+| T-C7 integration and bug fixes | Waiting for the frontend and reviewer API |
+| T-C8 run docs, tag v1.0 | README run instructions done; tag pending |
+| T-E1 test plan, test tooling | Done (test-results.md sections 1-2; `node --test`) |
+| T-E2 fixtures, auth smoke tests | Done (tests/helpers.js fixtures; auth suite passes) |
+| T-E3 reviewer API | Done, tested (11 cases, branch `Abdur-Working`); DEF-01, DEF-02 logged for T-C6 |
+| T-E5 execute tests, log defects | Done for merged backend + reviewer pages: 16 security cases, 5 browser E2E, 11 defects logged. Customer/owner/score-config pages still to test when pushed |
+| T-E6 regression and retest | First pass done (DEF-01, DEF-02 retested). Repeat after each merge |
+| T-E7 finalize test-results.md | Current summary written; final update after the last merge |
+| T-E4 reviewer pages | Done, tested manually (queue, review page, score, report, release, reject). Includes a minimal Vite + React shell (login, route guards, API client) until T-D1 lands; reviewer code is in `frontend/src/pages/reviewer` |
+| Everything else | Not started |
+
+Notes on overlap with other owners:
+- `backend/src/services/scoring.js` is a working default engine so the report endpoint runs end to end. Alhassan (T-B3) owns it and can replace it if `rankDestinations()` keeps the same inputs and output.
+- `backend/src/services/profileRules.js` holds basic validation. Alhassan (T-B4) can extend it.
+- The `assessments` table exists. Abdur (T-E3) builds the reviewer endpoints that write to it. Tests insert rows directly.
+- Seed destinations in `backend/src/config/seed.js` are placeholders for Ahsan's real content (T-A2).

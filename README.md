@@ -19,5 +19,44 @@ Built with the AI-DLC workflow (Inception -> Construction -> Operations).
 | frontend/ | Web client |
 | aidlc-docs/ | AI-DLC state, team roles, audit log |
 
-## Run instructions
-_To be completed by Huthaifah after the stack is confirmed (see tasks.md T-C8)._
+## Run the backend
+Requires Node.js 20 or newer.
+
+```bash
+cd backend
+npm install
+cp .env.example .env     # on Windows PowerShell: Copy-Item .env.example .env
+npm start                # http://localhost:4000/api   (npm run dev to auto-restart)
+npm test                 # 58 tests (8 are open-defect todos), no extra setup
+```
+
+The database (SQLite, `backend/data/app.db`) and upload folder are created on first start, with default scoring
+criteria, 8 illustrative destinations and demo accounts.
+
+| Demo account | Role | Password |
+|---|---|---|
+| customer@demo.com | Customer | Password123! |
+| reviewer@demo.com | Reviewer | Password123! |
+| owner@demo.com | Business Owner | Password123! |
+
+Set `SEED_DEMO=false` and a long random `JWT_SECRET` for anything other than local development.
+The full API list is in design.md section 5. Payment is simulated: a card ending in `0002` is declined, any other 4 digits succeed.
+Seed destination data is illustrative, not official immigration criteria.
+
+## Run the frontend
+Start the backend first, then in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev              # http://localhost:5173  (/api is proxied to http://localhost:4000)
+```
+
+End-to-end tests (Playwright, uses the installed Microsoft Edge; starts its own servers on 4100 / 5174):
+
+```bash
+cd frontend
+npm run test:e2e
+```
+
+Log in with a demo account above. Reviewer pages: `/reviewer` (queue) and `/reviewer/applications/:id` (review).

@@ -1,6 +1,6 @@
 # AI-DLC State
 
-Current phase: **Inception** -> structure and task plan done; awaiting kickoff decisions (stack, scoring model)
+Current phase: **Inception** -> structure and task plan done; stack confirmed (React / Node / SQL); backend built on branch Huthaifah-Working
 
 ## Inception
 - [x] Workspace detection (greenfield)
@@ -20,4 +20,5 @@ Current phase: **Inception** -> structure and task plan done; awaiting kickoff d
 | Date | Stage | Action | Approved by |
 |------|-------|--------|-------------|
 | 2026-12-13 | Setup | Scaffolded aidlc-docs and team roles | - |
+| 2026-12-13 | Inception | Stack confirmed: React frontend, Node backend, SQL database | team |
 | 2026-12-13 | Inception | Created structure, intent.md draft, tasks.md with 5-person plan | pending PO approval |

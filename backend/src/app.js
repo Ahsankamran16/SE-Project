@@ -1,0 +1,20 @@
+const express = require('express');
+const cors = require('cors');
+const createModels = require('./models');
+const buildRouter = require('./routes');
+const { notFoundHandler, errorHandler } = require('./middleware/errors');
+
+function createApp({ db, config }) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.locals.config = config;
+  app.locals.models = createModels(db);
+  app.use(cors({ origin: config.corsOrigin }));
+  app.use(express.json({ limit: '1mb' }));
+  app.use('/api', buildRouter(config));
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+  return app;
+}
+
+module.exports = { createApp };
