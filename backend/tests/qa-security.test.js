@@ -85,9 +85,9 @@ test('TC-SEC-08 password hashes never appear in API responses', async () => {
   for (const r of [me, app]) assert.equal(/password|\$2[aby]\$/.test(r.text), false);
 });
 
-// ---------- Open defects (required behaviour; todo until fixed) ----------
+// ---------- Former defects (fixed) and the one still open (DEF-06, todo) ----------
 
-test('TC-SEC-09 public signup cannot create reviewer or owner accounts by default (FR-AUTH-05)', { todo: 'DEF-04' }, () => {
+test('TC-SEC-09 public signup cannot create reviewer or owner accounts by default (FR-AUTH-05)', () => {
   const { loadConfig } = require('../src/config/env');
   const saved = process.env.ALLOW_ROLE_SIGNUP;
   delete process.env.ALLOW_ROLE_SIGNUP;
@@ -100,7 +100,7 @@ test('TC-SEC-09 public signup cannot create reviewer or owner accounts by defaul
   assert.match(example, /^ALLOW_ROLE_SIGNUP=false/m, '.env.example must ship with false');
 });
 
-test('TC-SEC-10 a request body over 1 MB returns 413, not 500', { todo: 'DEF-05' }, async () => {
+test('TC-SEC-10 a request body over 1 MB returns 413, not 500', async () => {
   const r = await ctx.api('POST', '/applications', { token: ctx.tokens.customer, body: { title: 'x'.repeat(2 * 1024 * 1024), profile: {} } });
   assert.equal(r.status, 413);
 });
@@ -114,11 +114,11 @@ test('TC-SEC-11 text fields have a maximum length', { todo: 'DEF-06' }, async ()
   assert.equal(keys.status, 400, 'unknown profile fields');
 });
 
-test('TC-SEC-12 an unknown status filter is rejected', { todo: 'DEF-07' }, async () => {
+test('TC-SEC-12 an unknown status filter is rejected', async () => {
   assert.equal((await ctx.api('GET', '/applications?status=bogus', { token: ctx.tokens.customer })).status, 400);
 });
 
-test('TC-SEC-13 uploaded file content must match its declared type', { todo: 'DEF-08' }, async () => {
+test('TC-SEC-13 uploaded file content must match its declared type', async () => {
   const id = (await ctx.api('POST', '/applications', { token: ctx.tokens.customer, body: { title: 'Fake PDF', profile: {} } })).body.application.id;
   const f = new FormData();
   f.append('doc_type', 'passport');
@@ -126,19 +126,19 @@ test('TC-SEC-13 uploaded file content must match its declared type', { todo: 'DE
   assert.equal((await ctx.api('POST', `/applications/${id}/documents`, { token: ctx.tokens.customer, form: f })).status, 400);
 });
 
-test('TC-SEC-14 passwords longer than 72 bytes are rejected (bcrypt ignores the rest)', { todo: 'DEF-09' }, async () => {
+test('TC-SEC-14 passwords longer than 72 bytes are rejected (bcrypt ignores the rest)', async () => {
   const base = 'a'.repeat(72);
   const r = await ctx.api('POST', '/auth/signup', { body: { name: 'Long Pass', email: 'longpass@example.com', password: `${base}SECRET` } });
   assert.equal(r.status, 400);
 });
 
-test('TC-SEC-15 repeated failed logins are rate limited', { todo: 'DEF-10' }, async () => {
+test('TC-SEC-15 repeated failed logins are rate limited', async () => {
   const statuses = new Set();
   for (let i = 0; i < 30; i++) statuses.add((await ctx.api('POST', '/auth/login', { body: { email: 'reviewer@demo.com', password: `wrong-${i}` } })).status);
   assert.ok(statuses.has(429), `statuses seen: ${[...statuses].join(',')}`);
 });
 
-test('TC-SEC-16 responses carry basic security headers', { todo: 'DEF-11' }, async () => {
+test('TC-SEC-16 responses carry basic security headers', async () => {
   const r = await fetch(`${ctx.baseUrl}/health`);
   assert.equal(r.headers.get('x-powered-by'), null);
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');

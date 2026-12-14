@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const createModels = require('./models');
+const { createLoginLimiter } = require('./middleware/loginLimiter');
 const buildRouter = require('./routes');
 const { notFoundHandler, errorHandler } = require('./middleware/errors');
 
@@ -9,6 +11,9 @@ function createApp({ db, config }) {
   app.disable('x-powered-by');
   app.locals.config = config;
   app.locals.models = createModels(db);
+  app.locals.loginLimiter = createLoginLimiter();
+  // API only: allow the React app (another origin) to read responses; keep the other helmet defaults.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cors({ origin: config.corsOrigin }));
   app.use(express.json({ limit: '1mb' }));
   app.use('/api', buildRouter(config));

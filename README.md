@@ -39,6 +39,8 @@ criteria, 8 illustrative destinations and demo accounts.
 | reviewer@demo.com | Reviewer | Password123! |
 | owner@demo.com | Business Owner | Password123! |
 
+**Staff accounts:** public signup creates customers only (`ALLOW_ROLE_SIGNUP=false` is the default). The Business Owner creates reviewers and other owners with `POST /api/users`. If your local `backend/.env` was copied from an older `.env.example` and says `ALLOW_ROLE_SIGNUP=true`, change it to `false`.
+
 Set `SEED_DEMO=false` and a long random `JWT_SECRET` for anything other than local development.
 The full API list is in design.md section 5. Payment is simulated: a card ending in `0002` is declined, any other 4 digits succeed.
 Seed destination data is illustrative, not official immigration criteria.

@@ -36,12 +36,13 @@ Customer profile fields: full_name, age, nationality, current_country, education
 - Dashboard meaning: **done** = released + rejected; **in process** = submitted + in_review.
 ## 5. API contract
 Base URL `/api`. JSON in and out. Auth: `Authorization: Bearer <token>`. Errors: `{"error":{"code","message","details?"}}`.
-Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / report not released, 404 not found or not yours, 409 wrong state, 413 file too large, 422 incomplete application.
+Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / report not released, 404 not found or not yours, 409 wrong state, 413 file or body too large, 422 incomplete application, 429 too many login attempts.
 
 | Method + path | Role | Request | Response |
 |---|---|---|---|
-| POST /auth/signup | public | name, email, password (8+), role? (customer default) | 201 {token, user} |
-| POST /auth/login | public | email, password | 200 {token, user} |
+| POST /auth/signup | public | name, email, password (8 to 72 bytes), role? | 201 {token, user}. Creates customers only (role signup is off by default, see README) |
+| POST /auth/login | public | email, password | 200 {token, user}. 429 + Retry-After after 5 failed attempts per account+IP (or 30 per IP) in 15 minutes |
+| POST /users | business_owner | name, email, password, role: reviewer or business_owner | 201 {user}. Only way to create staff accounts |
 | GET /auth/me | any | | {user} |
 | POST /applications | customer | title, profile? | 201 {application} |
 | GET /applications?status= | any | | {applications} (customer: own; staff: submitted and later) |

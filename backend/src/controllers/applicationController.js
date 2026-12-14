@@ -4,6 +4,7 @@ const { getVisibleApplication, nowSql } = require('../services/access');
 const { validateProfile } = require('../services/profileRules');
 
 const EDITABLE = ['draft', 'paid'];
+const STATUSES = ['draft', 'paid', 'submitted', 'in_review', 'released', 'rejected'];
 const PAYMENT_METHODS = ['card', 'bank_transfer', 'wallet'];
 const DECLINE_TEST_CARD = '0002'; // simulated: card_last4 "0002" is always declined
 
@@ -22,6 +23,7 @@ function create(req, res) {
 function list(req, res) {
   const { models } = req.app.locals;
   const { status } = req.query;
+  if (status !== undefined && !STATUSES.includes(status)) throw badRequest('Validation failed', [{ field: 'status', message: `must be one of: ${STATUSES.join(', ')}` }]);
   const apps = req.user.role === 'customer'
     ? models.applications.listByCustomer(req.user.id, status)
     : models.applications.listForStaff(status);

@@ -17,7 +17,7 @@ function loadConfig(overrides = {}) {
     corsOrigin: (env.CORS_ORIGIN || 'http://localhost:5173').split(','),
     assessmentFeeCents: Number(env.ASSESSMENT_FEE_CENTS) || 9900,
     currency: 'USD',
-    allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, true),
+    allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, false),
     seedDemo: bool(env.SEED_DEMO, true),
     maxUploadBytes: 5 * 1024 * 1024,
     ...overrides,

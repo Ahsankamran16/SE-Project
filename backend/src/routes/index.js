@@ -49,8 +49,11 @@ module.exports = function buildRouter(config) {
 
   // Auth
   r.post('/auth/signup', auth.signup);
-  r.post('/auth/login', auth.login);
+  r.post('/auth/login', (req, res, next) => req.app.locals.loginLimiter.check(req, res, next), auth.login);
   r.get('/auth/me', authenticate, auth.me);
+
+  // Staff accounts: Business Owner only (public signup creates customers)
+  r.post('/users', authenticate, requireRole('business_owner'), auth.createStaff);
 
   // Applications (customer owns; reviewer/owner read)
   r.post('/applications', authenticate, customer, apps.create);
