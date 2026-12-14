@@ -93,11 +93,14 @@ Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / r
 | GET /applications/:id/assessment | reviewer, owner | | {assessment} or {assessment: null} |
 | PUT /applications/:id/assessment | reviewer | score (number 0-100), comments?, recommendation? (max 2000 chars) | {assessment, application}. Claims a waiting application; 409 after release or rejection |
 | POST /applications/:id/reject | reviewer | reason (10-2000 chars) | {application} with status rejected and rejection_reason |
+| GET /score-config | business_owner | | {criteria [{id, key, label, weight, active}], pathways [{id, country, name, description, requirements, active}]} (includes inactive rows) |
+| PUT /score-config/criteria | business_owner | criteria: [{key, weight? (0-1000), label? (1-60 chars), active?}] (existing keys only, partial) | {criteria}. 400 if a key is unknown, a value is invalid, or no criterion stays active with weight above 0; all changes are saved together or not at all |
+| POST /score-config/pathways | business_owner | country, name, description?, requirements {ideal_age [min,max], education, experience_years, language, funds_usd, in_demand [keywords]}, active? (default true) | 201 {pathway}; 409 PATHWAY_EXISTS for the same country and name; keywords are stored lower case |
+| PATCH /score-config/pathways/:id | business_owner | any of country, name, description, requirements (full object), active | {pathway}; 404 unknown id; 400 empty or invalid body; 409 PATHWAY_EXISTS |
 
 Document types: passport, education_certificate, employment_letter, bank_statement, language_certificate, other.
 
-**Still to build (other owners), using the tables above:**
-- Score config API (T-B3, Alhassan): read/write `score_criteria` and `pathways` for the Business Owner page.
+**Score configuration (T-B3, built):** the four `/score-config` endpoints above read and write `score_criteria` and `pathways` for the Business Owner page. Criteria keys are fixed (age, education, experience, language, funds, occupation) because each has a fit rule in `scoring.js`; the owner changes their weight, label and active flag. Pathways are never deleted, only deactivated. Changes apply to reports generated afterwards; released reports keep their stored content.
 ## 6. Scoring and top-3 algorithm
 Implemented in `backend/src/services/scoring.js` (`rankDestinations`, `scorePathway`).
 
@@ -146,7 +149,7 @@ Only active criteria are passed in, so deactivating a criterion removes it from 
 **Step 4: ranking and top 3**
 1. Sort all pathways by score, highest first.
 2. Keep only the best pathway for each country, so the results are different places, not the same country twice.
-3. The report builder takes the first 3 entries as the **top 3 places** for relocation. If fewer than 3 countries remain, it lists what is available.
+3. The report builder takes the first 3 entries as the **top 3 places** for relocation (`top_places`) and the next 5 as `other_options`. If fewer than 3 countries remain, it lists what is available.
 
 **Ties:** equal scores keep the order in which pathways were passed in (the sort is stable), so the result is repeatable as long as pathways are always loaded in the same order (by `id`).
 

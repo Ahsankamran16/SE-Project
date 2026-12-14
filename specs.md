@@ -9,9 +9,10 @@ API paths and error codes follow design.md section 5.
 
 ## 1. Auth (FR-AUTH)
 
-**FR-AUTH-1 Signup (Must).** A visitor can create an account with name, email, password (8+ characters) and an optional role (default: customer). Passwords are stored hashed (bcrypt).
-- Given a valid unused email and a password of 8+ characters, When the visitor posts to `POST /auth/signup`, Then the system returns 201 with `{token, user}` and the role is `customer` unless another allowed role is given.
-- Given an email that already exists, When the visitor signs up, Then the account is not created and an error is returned.
+**FR-AUTH-1 Signup (Must).** A visitor can create an account with name, email, password (8+ characters). Public signup creates customers only; choosing another role is possible only when the server option `ALLOW_ROLE_SIGNUP` is on, and it must be off by default (defect DEF-04). Passwords are stored hashed (bcrypt).
+- Given a valid unused email and a password of 8+ characters, When the visitor posts to `POST /auth/signup`, Then the system returns 201 with `{token, user}` and the role is `customer`.
+- Given an email that already exists (in any letter case), When the visitor signs up, Then the account is not created and the system returns 409 `EMAIL_TAKEN`.
+- Given `ALLOW_ROLE_SIGNUP` is off and the request asks for reviewer or business_owner, Then no privileged account is created.
 - Given a password shorter than 8 characters or a missing field, When the visitor signs up, Then the system returns 400 with validation details.
 
 **FR-AUTH-2 Login (Must).** A registered user can log in with email and password.
@@ -97,12 +98,14 @@ API paths and error codes follow design.md section 5.
 
 ## 5. Business Owner: score configuration (FR-OWN)
 
-**FR-OWN-1 View and edit criteria (Must).** The owner can view and change score criteria (key, label, weight, active).
-- Given valid weights, When the owner saves the configuration, Then the changes persist in `score_criteria` and are returned.
-- Given a negative or non-numeric weight, Then the system returns 400 and nothing is saved.
+**FR-OWN-1 View and edit criteria (Must).** The owner can view all criteria with `GET /score-config` and change the weight (0 to 1000), label and active flag of the existing criteria with `PUT /score-config/criteria`. New criteria keys cannot be added because each key needs a fit rule in the scoring engine.
+- Given valid values, When the owner saves, Then the changes persist in `score_criteria`, all together or not at all, and the updated list is returned.
+- Given a negative, non-numeric or too large weight, an unknown key, a repeated key or an unknown field, Then the system returns 400 with the failing fields and nothing is saved.
 
-**FR-OWN-2 Manage pathways (Must).** The owner can view and change pathways (country, name, requirements, active).
-- Given an edit to a pathway, When it is saved, Then `pathways` is updated and inactive pathways are excluded from future reports.
+**FR-OWN-2 Manage pathways (Must).** The owner can add pathways with `POST /score-config/pathways` and change them with `PATCH /score-config/pathways/:id` (country, name, description, requirements, active). Pathways are deactivated, not deleted.
+- Given valid data, When the owner saves, Then `pathways` is updated, keywords are stored in lower case, and inactive pathways are excluded from future reports.
+- Given invalid requirements (age range, education or language level, numbers out of range, empty keyword list, unknown requirement), Then the system returns 400 with the failing fields.
+- Given a pathway with the same country and name already exists, Then the system returns 409 `PATHWAY_EXISTS`. Given an unknown id, Then the system returns 404.
 
 **FR-OWN-3 Weight validity (Should).** At least one criterion must stay active and the total active weight must be greater than 0.
 - Given all criteria deactivated, When the owner saves, Then the system rejects the change with a clear message.
@@ -227,11 +230,11 @@ Test case IDs are filled in by QA (Abdur) from `test-results.md`; `TC-?` means n
 | FR-REV-4 | design.md 5 | PUT /applications/:id/assessment | TC-? |
 | FR-REV-5 | design.md 4, 5 | POST /applications/:id/reject | TC-? |
 | FR-REV-6 | design.md 4, 5 | POST /applications/:id/report/release | TC-? |
-| FR-OWN-1 | design.md 3, 5 | score-config API (T-B3), score_criteria | TC-? |
-| FR-OWN-2 | design.md 3, 5 | score-config API (T-B3), pathways | TC-? |
-| FR-OWN-3 | design.md 6 | score-config validation | TC-? |
-| FR-OWN-4 | design.md 6 | scoring service | TC-? |
-| FR-OWN-5 | design.md 5, 8 | role guard | TC-? |
+| FR-OWN-1 | design.md 3, 5 | GET /score-config, PUT /score-config/criteria | TC-OWN-02, TC-OWN-03, TC-OWN-04 |
+| FR-OWN-2 | design.md 3, 5 | POST and PATCH /score-config/pathways | TC-OWN-05, TC-OWN-06, TC-OWN-07 |
+| FR-OWN-3 | design.md 6 | services/scoreConfigRules.js | TC-OWN-04 |
+| FR-OWN-4 | design.md 6 | scoring service, report builder | TC-OWN-08, TC-OWN-09 |
+| FR-OWN-5 | design.md 5, 8 | role guard (business_owner) | TC-OWN-01 |
 | FR-SCORE-1 | design.md 6 | backend/src/services/scoring.js | TC-? |
 | FR-SCORE-2 | design.md 6 | rankDestinations() | TC-? |
 | FR-SCORE-3 | design.md 6 | rankDestinations() | TC-? |
