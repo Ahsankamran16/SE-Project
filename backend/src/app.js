@@ -9,6 +9,8 @@ const { notFoundHandler, errorHandler } = require('./middleware/errors');
 function createApp({ db, config }) {
   const app = express();
   app.disable('x-powered-by');
+  // Behind a proxy req.ip is the proxy unless told how many hops to trust; the login limiter needs the real client IP.
+  if (config.trustProxy) app.set('trust proxy', config.trustProxy);
   app.locals.config = config;
   app.locals.models = createModels(db);
   app.locals.loginLimiter = createLoginLimiter();

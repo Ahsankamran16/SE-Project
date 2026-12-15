@@ -17,6 +17,8 @@ function loadConfig(overrides = {}) {
     corsOrigin: (env.CORS_ORIGIN || 'http://localhost:5173').split(','),
     assessmentFeeCents: Number(env.ASSESSMENT_FEE_CENTS) || 9900,
     currency: 'USD',
+    // Number of reverse proxies in front of the API (Render, Vercel: 1). 0 = none, so X-Forwarded-For is ignored.
+    trustProxy: Number(env.TRUST_PROXY) || 0,
     allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, false),
     seedDemo: bool(env.SEED_DEMO, true),
     maxUploadBytes: 5 * 1024 * 1024,

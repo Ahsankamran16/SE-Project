@@ -94,3 +94,13 @@ The frontend is a static single-page app (`npm run build` creates `frontend/dist
 Without `VITE_API_URL` the app calls `/api` on its own domain, so then the host must forward `/api` to the backend. Template: `frontend/.env.example`.
 
 **Check after deploying:** open the site, log in, and reload on a deep link such as `/customer/applications`. A "blocked by CORS policy" message in the browser console means `CORS_ORIGIN` on the backend does not match the frontend's exact address (scheme, domain, no trailing slash).
+
+## Deploy the backend on Render
+`render.yaml` in the repo root describes the service, so setup is mostly clicks:
+
+1. render.com > **New > Blueprint** > connect this GitHub repo > pick the branch (`main`) > **Apply**.
+2. When asked for `ANTHROPIC_API_KEY`, leave it empty (the AI draft then uses the local template).
+3. Wait for the deploy to show **Live**, then open `https://<service>.onrender.com/api/health`. It should return `{"status":"ok"}`.
+4. On the frontend (Vercel) set `VITE_API_URL=https://<service>.onrender.com/api` and redeploy (see "Deploy the frontend").
+
+Notes: the free plan sleeps after about 15 minutes without traffic, so the first request after a pause takes up to a minute. Its disk is temporary, so a restart gives a fresh database with the three demo accounts. `TRUST_PROXY=1` is set so the login limiter sees real client IPs behind Render's proxy. If you change the frontend address, update `CORS_ORIGIN` to match exactly.
