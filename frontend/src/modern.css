@@ -117,3 +117,14 @@ th { font-weight: 600; }
   body { background: #fff; }
   .card, .place-card { box-shadow: none; break-inside: avoid; }
 }
+
+/* Owner pages */
+.narrow-form { max-width: 520px; }
+.status-bars { display: grid; gap: 0.6rem; }
+.status-row { display: grid; grid-template-columns: 190px 1fr 40px; align-items: center; gap: 0.75rem; }
+.status-row strong { text-align: right; }
+.num-input { width: 6rem; }
+.subcard { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1rem; background: var(--bg); }
+.pathway-form { padding: 0.5rem 0; }
+.row-off td { color: var(--muted); }
+table input:not([type=checkbox]) { padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: 8px; font: inherit; }

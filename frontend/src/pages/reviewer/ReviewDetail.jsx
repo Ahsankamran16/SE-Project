@@ -185,12 +185,65 @@ export default function ReviewDetail() {
             }}
           />
 
+          <AiDraftPanel appId={app.id} canDraft={actions.can_generate_report} />
+
           {actions.can_reject && (
             <RejectForm busy={busy} onReject={(reason) => run('reject', () => reviewerApi.reject(app.id, reason), 'Application rejected. The customer can see your reason.')} />
           )}
         </div>
       </div>
     </>
+  );
+}
+
+/** Optional AI draft (FR-AI). Labelled as a draft; it never sets the score, never releases the report, and customers never see it. */
+function AiDraftPanel({ appId, canDraft }) {
+  const [draft, setDraft] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let live = true;
+    reviewerApi.aiDraft(appId).then((r) => live && setDraft(r.draft)).catch(() => {});
+    return () => { live = false; };
+  }, [appId]);
+
+  async function generate() {
+    setBusy(true);
+    setError(null);
+    try { setDraft((await reviewerApi.generateAiDraft(appId)).draft); } catch (err) { setError(err); } finally { setBusy(false); }
+  }
+
+  if (!canDraft && !draft) return null;
+  const list = (items) => (items.length ? <ul>{items.map((t, i) => <li key={i}>{t}</li>)}</ul> : <p className="muted">None.</p>);
+  return (
+    <section className="card" aria-label="AI draft">
+      <h2>AI draft (optional)</h2>
+      <p className="hint">A drafting aid only. It does not set the score or release the report, and the customer never sees it.</p>
+      {canDraft && (
+        <div className="btn-row">
+          <button type="button" className="btn" onClick={generate} disabled={busy}>{busy ? 'Drafting…' : draft ? 'Draft again' : 'Draft with AI'}</button>
+        </div>
+      )}
+      {error && <p className="error" role="alert">{error.message}</p>}
+      {draft && (
+        <div className="ai-draft">
+          <div className="notice notice-warn" role="note"><strong>{draft.label}</strong></div>
+          <h3>Summary</h3>
+          <p>{draft.summary}</p>
+          <h3>Strengths</h3>
+          {list(draft.strengths)}
+          <h3>Gaps</h3>
+          {list(draft.gaps)}
+          <h3>Suggested recommendation</h3>
+          <p>{draft.recommendation}</p>
+          <p className="muted small">
+            {draft.source === 'ai' ? `Written by ${draft.model}.` : 'Built from the system template.'}
+            {draft.fallback_reason ? ` The AI service was not used (${draft.fallback_reason}).` : ''}
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
 

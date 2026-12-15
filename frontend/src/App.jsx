@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { Layout, Placeholder, RequireRole } from './components/Layout';
+import { Layout, RequireRole } from './components/Layout';
 import CustomerLayout from './components/CustomerLayout';
+import OwnerLayout from './components/OwnerLayout';
 import Login from './pages/auth/Login';
 import Signup from './pages/auth/Signup';
 import ReviewerQueue from './pages/reviewer/ReviewerQueue';
@@ -11,6 +12,9 @@ import ApplicationList from './pages/customer/ApplicationList';
 import ApplicationDetail from './pages/customer/ApplicationDetail';
 import Payment from './pages/customer/Payment';
 import ReportView from './pages/customer/ReportView';
+import OwnerDashboard from './pages/owner/OwnerDashboard';
+import ScoreConfig from './pages/owner/ScoreConfig';
+import Staff from './pages/owner/Staff';
 
 export default function App() {
   return (
@@ -37,7 +41,11 @@ export default function App() {
         </Route>
 
         <Route element={<RequireRole roles={['business_owner']} />}>
-          <Route path="/owner/*" element={<Placeholder title="Business Owner area" />} />
+          <Route element={<OwnerLayout />}>
+            <Route path="/owner" element={<OwnerDashboard />} />
+            <Route path="/owner/score-config" element={<ScoreConfig />} />
+            <Route path="/owner/staff" element={<Staff />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<Navigate to="/login" replace />} />

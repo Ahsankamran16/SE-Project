@@ -9,6 +9,8 @@ export const reviewerApi = {
   reject: (id, reason) => api.post(`/applications/${id}/reject`, { reason }),
   generateReport: (id) => api.post(`/applications/${id}/report/generate`),
   releaseReport: (id) => api.post(`/applications/${id}/report/release`),
+  aiDraft: (id) => api.get(`/applications/${id}/ai-draft`),
+  generateAiDraft: (id) => api.post(`/applications/${id}/ai-draft`),
   downloadDocument: (doc) => api.download(`/documents/${doc.id}/download`, doc.original_name),
 };
 
