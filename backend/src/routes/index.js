@@ -12,6 +12,7 @@ const docs = require('../controllers/documentController');
 const reports = require('../controllers/reportController');
 const dashboard = require('../controllers/dashboardController');
 const review = require('../controllers/reviewerController');
+const scoreConfig = require('../controllers/scoreConfigController');
 
 const ALLOWED_TYPES = { 'application/pdf': ['.pdf'], 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] };
 
@@ -44,6 +45,7 @@ module.exports = function buildRouter(config) {
   const upload = createUpload(config);
   const customer = requireRole('customer');
   const reviewer = requireRole('reviewer');
+  const owner = requireRole('business_owner');
 
   r.get('/health', (req, res) => res.json({ status: 'ok' }));
 
@@ -82,6 +84,12 @@ module.exports = function buildRouter(config) {
   r.get('/applications/:id/assessment', authenticate, staff, review.getAssessment);
   r.put('/applications/:id/assessment', authenticate, reviewer, review.saveAssessment);
   r.post('/applications/:id/reject', authenticate, reviewer, review.reject);
+
+  // Score configuration (T-B3): Business Owner only
+  r.get('/score-config', authenticate, owner, scoreConfig.get);
+  r.put('/score-config/criteria', authenticate, owner, scoreConfig.updateCriteria);
+  r.post('/score-config/pathways', authenticate, owner, scoreConfig.createPathway);
+  r.patch('/score-config/pathways/:id', authenticate, owner, scoreConfig.updatePathway);
 
   // Dashboards (content depends on the caller's role)
   r.get('/dashboard', authenticate, dashboard.get);
