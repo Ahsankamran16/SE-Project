@@ -1,7 +1,9 @@
 # Software Requirements Specification (SRS)
 
 **Project:** Relocation Pathway Assessment Platform | **Version:** 1.0 | **Status:** Complete for the built scope
-**Contents:** business requirements (BRD), functional requirements (FRD) with acceptance criteria, non-functional requirements, user stories, traceability.
+
+**Where to find what:** **BRD** = section 2. **FRD** = section 3 (every requirement ends with its **acceptance criteria** in Given / When / Then form). Non-functional requirements = section 4, user stories = section 5, traceability from requirement to test = section 6.
+
 **Sources:** [intent.md](../intent.md), [specs.md](../specs.md), [design.md](../design.md). The BRD objectives BR1 to BR4 and the stakeholder list come from Ahsan Kamran's SRS (`SRS.md` on the `ahsan-part` branch (folder `ahsan-work/`)).
 
 ---
@@ -175,19 +177,24 @@ Each requirement has an ID, a priority (Must, Should or Could) and acceptance cr
 - Given two runs with identical inputs, Then the outputs are identical.
 
 **FR-SCORE-4 Active items only (Must).** Inactive criteria and inactive pathways never affect the score or appear in results.
+- Given a pathway or criterion set to inactive, When a new report is generated, Then that pathway is not listed and that criterion does not change any score.
 
 **FR-SCORE-5 Interface stability (Should).** The engine keeps the `rankDestinations()` inputs and outputs so the report endpoint works with the default or the replaced engine. If weights are not configured, fixed default weights are used.
+- Given a stored score configuration, When the report is generated, Then it returns exactly 3 places with `pathway_id, country, pathway, description, score, breakdown, gaps`, whichever engine produced them.
 
 ## 3.7 Dashboards (FR-DASH)
 
 **FR-DASH-1 Role-based dashboard (Must).** `GET /dashboard` returns `{role, dashboard}` with a shape that depends on the caller's role.
+- Given a logged-in customer, reviewer or owner, When they request the dashboard, Then they get `role` and only the figures for their own role. Without a token the answer is 401.
 
 **FR-DASH-2 Owner dashboard (Must).** Shows the number of assessments **done** (released + rejected) and **in process** (submitted + in_review).
 - Given applications in various statuses, When the owner opens the dashboard, Then the counts match those definitions. Draft and paid applications are not counted.
 
 **FR-DASH-3 Reviewer dashboard (Should).** Shows counts of waiting, mine and done applications, matching `GET /reviewer/queue`.
+- Given applications waiting, claimed by this reviewer, and finished, When the reviewer opens the queue, Then the three counts equal the number of rows in each tab.
 
 **FR-DASH-4 Customer dashboard (Should).** Shows the customer's own applications grouped by status with a link to released reports.
+- Given a customer with several applications, When they open their dashboard, Then they see only their own applications, and a report link appears only for a released one.
 
 ## 3.8 Validation and report (FR-RPT)
 
@@ -203,6 +210,7 @@ Each requirement has an ID, a priority (Must, Should or Could) and acceptance cr
 - Given a released report, Then the customer receives `{report, assessment}`.
 
 **FR-RPT-4 Release audit (Should).** Each released report records who approved it and when (`approved_by`, `released_at`).
+- Given a reviewer releases a report, When the report is read afterwards, Then it shows who approved it and the release time, and the reviewer cannot change the score again.
 
 ## 3.9 Optional: AI draft assessment (FR-AI)
 
@@ -210,6 +218,7 @@ Each requirement has an ID, a priority (Must, Should or Could) and acceptance cr
 - Given a claimed application, When the reviewer requests a draft, Then the draft is saved clearly labelled as AI-generated.
 
 **FR-AI-2 Human approval (Could).** An AI draft is never visible to the customer and can only be released after the reviewer reviews it and the normal release gate (FR-RPT-3) is passed.
+- Given an AI draft exists, When the customer requests the draft or the report before release, Then the draft is never returned (403 or absent), and the draft alone never changes the status or releases the report.
 
 # 4. Non-functional requirements (NFR)
 
