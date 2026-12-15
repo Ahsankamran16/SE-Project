@@ -27,7 +27,7 @@ cd backend
 npm install
 cp .env.example .env     # on Windows PowerShell: Copy-Item .env.example .env
 npm start                # http://localhost:4000/api   (npm run dev to auto-restart)
-npm test                 # 58 tests (8 are open-defect todos), no extra setup
+npm test                 # 83 tests, no extra setup
 ```
 
 The database (SQLite, `backend/data/app.db`) and upload folder are created on first start, with default scoring
@@ -40,6 +40,8 @@ criteria, 8 illustrative destinations and demo accounts.
 | owner@demo.com | Business Owner | Password123! |
 
 **Staff accounts:** public signup creates customers only (`ALLOW_ROLE_SIGNUP=false` is the default). The Business Owner creates reviewers and other owners with `POST /api/users`. If your local `backend/.env` was copied from an older `.env.example` and says `ALLOW_ROLE_SIGNUP=true`, change it to `false`.
+
+Optional AI draft for reviewers: set `ANTHROPIC_API_KEY` (and optionally `AI_MODEL`) in `backend/.env`. Without a key a local template draft is used and nothing leaves the server. The key is never sent to the browser.
 
 Set `SEED_DEMO=false` and a long random `JWT_SECRET` for anything other than local development.
 The full API list is in design.md section 5. Payment is simulated: a card ending in `0002` is declined, any other 4 digits succeed.
@@ -61,4 +63,12 @@ cd frontend
 npm run test:e2e
 ```
 
-Log in with a demo account above. Reviewer pages: `/reviewer` (queue) and `/reviewer/applications/:id` (review).
+Log in with a demo account above. Each role lands on its own area:
+
+| Role | Pages |
+|---|---|
+| Customer | `/customer` dashboard, `/customer/apply`, `/customer/applications`, detail, pay, report |
+| Reviewer | `/reviewer` queue, `/reviewer/applications/:id` review (score, AI draft, report, release, reject) |
+| Business Owner | `/owner` dashboard, `/owner/score-config`, `/owner/staff` |
+
+The page list is in design.md section 7.

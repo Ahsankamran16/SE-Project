@@ -55,6 +55,7 @@ Source of truth: `backend/src/config/schema.sql`.
 | pathways | country, name, requirements_json, active |
 | assessments | one per application: reviewer_id, score 0-100, comments, recommendation |
 | reports | one per application: content_json, approved_by, **released_at** (release gate) |
+| ai_drafts | one per application: optional AI draft (label, content, source), never shown to customers |
 
 Customer profile fields: full_name, age, nationality, current_country, education_level (high_school, diploma, bachelor, master, phd), years_experience, occupation, language_level (none, basic, intermediate, advanced, native), savings_usd.
 ## 4. Application status workflow
@@ -94,6 +95,8 @@ Status codes: 400 validation, 401 not logged in, 402 payment, 403 wrong role / r
 | GET /applications/:id/assessment | reviewer, owner | | {assessment} or {assessment: null} |
 | PUT /applications/:id/assessment | reviewer | score (number 0-100), comments?, recommendation? (max 2000 chars) | {assessment, application}. Claims a waiting application; 409 after release or rejection |
 | POST /applications/:id/reject | reviewer | reason (10-2000 chars) | {application} with status rejected and rejection_reason |
+| POST /applications/:id/ai-draft | reviewer | | 201 {draft {label, summary, strengths, gaps, recommendation, source, fallback_reason?}}. Same workable-application rules as assessment; draft is stored and labelled "DRAFT: AI-generated, needs human review" |
+| GET /applications/:id/ai-draft | reviewer, owner | | {draft} or {draft: null}. Customers get 403 |
 | GET /score-config | business_owner | | {criteria [{id, key, label, weight, active}], pathways [{id, country, name, description, requirements, active}]} (includes inactive rows) |
 | PUT /score-config/criteria | business_owner | criteria: [{key, weight? (0-1000), label? (1-60 chars), active?}] (existing keys only, partial) | {criteria}. 400 if a key is unknown, a value is invalid, or no criterion stays active with weight above 0; all changes are saved together or not at all |
 | POST /score-config/pathways | business_owner | country, name, description?, requirements {ideal_age [min,max], education, experience_years, language, funds_usd, in_demand [keywords]}, active? (default true) | 201 {pathway}; 409 PATHWAY_EXISTS for the same country and name; keywords are stored lower case |
@@ -164,6 +167,24 @@ Only active criteria are passed in, so deactivating a criterion removes it from 
 **Business Owner configuration:** changes to weights, active flags and pathways affect reports generated afterwards; reports already generated or released are not recalculated.
 
 ## 7. UI pages and navigation per role
+
+| Role | Route | Page |
+|---|---|---|
+| public | /login, /signup | Login, Signup (customers only) |
+| customer | /customer | Dashboard: counts and latest status |
+| customer | /customer/apply, /customer/applications/:id/edit | Multi-step application form (profile) |
+| customer | /customer/applications | My applications with status timeline |
+| customer | /customer/applications/:id | Detail: documents upload, payment status, submit |
+| customer | /customer/applications/:id/pay | Simulated payment |
+| customer | /customer/applications/:id/report | Released report: top 3 places, score breakdown |
+| reviewer | /reviewer | Queue: waiting / mine / done |
+| reviewer | /reviewer/applications/:id | Review: checks, documents, score, AI draft panel, generate report, release or reject |
+| business_owner | /owner | Dashboard: workload, revenue, status counts |
+| business_owner | /owner/score-config | Criteria weights and pathway add / edit / activate |
+| business_owner | /owner/staff | Create reviewer and owner accounts |
+
+Route guards in `App.jsx` send each role to its own area; the API enforces the same rules (a hidden page is not security).
+
 ### Visual theme: "Trust & Authority Navy"
 Chosen to project stability and official credibility for a relocation / immigration service. Defined once in `frontend/src/theme.css`; `styles.css` reads the tokens.
 
@@ -194,15 +215,19 @@ Accessibility: white on navy 12.1:1, charcoal on off-white 14.0:1, slate on whit
 | Audit | Released reports record `approved_by` and `released_at` |
 
 ## 9. AI agent (optional) design
-*Optional. Built only if the schedule allows; cut first when behind at 4:30 (see tasks.md).*
+*Optional. Built after the required scope was complete (see tasks.md).*
 
 **Purpose:** help the reviewer by drafting the written part of the assessment from data the system already has.
 
-**Flow (proposed endpoint, not yet in the API contract):**
+**Status: built.** Endpoints `POST/GET /applications/:id/ai-draft` are in the API contract (section 5); code in `backend/src/services/aiDraft.js`, UI in the "AI draft" panel of `ReviewDetail.jsx`.
+
+**Model call:** only if `ANTHROPIC_API_KEY` is set, the server calls the Messages API with `AI_MODEL` (default `claude-sonnet-5-5`). The key stays on the server. With no key, or on any error, a local template draft is returned (`source: "template"`, `fallback_reason` set when a call failed) and nothing leaves the server. The customer's full name is never sent.
+
+**Flow:**
 1. The reviewer opens a claimed application and clicks "Draft with AI".
 2. The API sends the agent the validated profile, the top-3 results with their breakdown and gaps, and the document types received. No raw document files and no password or payment data are sent.
 3. The agent returns a draft summary, strengths, gaps and a suggested recommendation.
-4. The draft is stored with the report as `ai_draft` and labelled as AI-generated.
+4. The draft is stored in the `ai_drafts` table and labelled "DRAFT: AI-generated, needs human review".
 5. The reviewer edits or discards it, sets the score, and only then uses the normal release step.
 
 **Rules**

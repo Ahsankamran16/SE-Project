@@ -124,28 +124,45 @@ Roles are balanced: documentation-heavy people (Ahsan, Alhassan) take a feature 
 | Behind schedule at 4:15 | 4:30 | **Cut optional AI agent (T-B5)** and reassign Alhassan to testing and docs |
 | Documentation left to the end | 4:00 | SRS pieces (A1, B2, E1) are written in the first 2 hours, so only assembly remains |
 
-## 8. Status (update during the work)
+## 8. Status (updated 2026-12-15)
+
+Legend: Done = built and covered by automated tests on branch `integration`. "On main" is stated where it differs.
+
 | Task | Status |
 |------|--------|
-| T-C1 repo setup, backend scaffold | Scaffold done; repo pushed to GitHub |
+| T-A1 intent, BRD | Done (BRD in docs/SRS.md section 2, from Ahsan's SRS) |
+| T-A2 domain content | Done: 8 illustrative destinations seeded. Ahsan's research links and pathway steps (`ahsan-work/`) are not yet used in reports |
+| T-A3 owner score configuration page | Done (`/owner/score-config`), e2e TC-E2E-OWN-02, 03 |
+| T-A4 owner dashboard UI | Done (`/owner`), e2e TC-E2E-OWN-01 |
+| T-A5 PO acceptance review | Not done: waiting for Ahsan |
+| T-A6 SRS | Done (docs/SRS.md: BRD, FRD, NFR, stories, traceability) |
+| T-A7 release checklist, README | Done except the items that need people (see release-checklist.md) |
+| T-B1 design.md | Done |
+| T-B2 specs.md | Done (merged on main, PR #4) |
+| T-B3 scoring engine, score-config API | Done (main, PR #5); DEF-03 tie-breaker added on `integration` |
+| T-B4 validation rules | Done; DEF-06 length limits and unknown-field check on `integration` |
+| T-B5 AI draft (optional) | Done: `POST/GET /applications/:id/ai-draft`, reviewer panel, template fallback, optional model call |
+| T-B6 traceability matrix | Done (specs.md section 12, every row linked to tests) |
+| T-B7 specs and design sync | Done 2026-12-15 |
+| T-C1 repo setup | Done |
 | T-C2 API contract | Done (design.md section 5) |
-| T-C3 DB schema, seed, auth API | Done, tested |
-| T-C4 applications, uploads, mock payment | Done, tested |
-| T-C5 dashboard stats API | Done, tested |
-| T-C6 report generation + release gate | Done, tested (uses default scoring engine, see note) |
-| T-C7 integration and bug fixes | Waiting for the frontend and reviewer API |
-| T-C8 run docs, tag v1.0 | README run instructions done; tag pending |
-| T-E1 test plan, test tooling | Done (test-results.md sections 1-2; `node --test`) |
-| T-E2 fixtures, auth smoke tests | Done (tests/helpers.js fixtures; auth suite passes) |
-| T-E3 reviewer API | Done, tested (11 cases, branch `Abdur-Working`); DEF-01, DEF-02 logged for T-C6 |
-| T-E5 execute tests, log defects | Done for merged backend + reviewer pages: 16 security cases, 5 browser E2E, 11 defects logged. Customer/owner/score-config pages still to test when pushed |
-| T-E6 regression and retest | First pass done (DEF-01, DEF-02 retested). Repeat after each merge |
-| T-E7 finalize test-results.md | Current summary written; final update after the last merge |
-| T-E4 reviewer pages | Done, tested manually (queue, review page, score, report, release, reject). Includes a minimal Vite + React shell (login, route guards, API client) until T-D1 lands; reviewer code is in `frontend/src/pages/reviewer` |
-| Everything else | Not started |
+| T-C3 DB schema, seed, auth API | Done; DEF-04, 09, 10, 11 fixed (PR #3) |
+| T-C4 applications, uploads, mock payment | Done; DEF-05, 07, 08 fixed (PR #3) |
+| T-C5 dashboard stats API | Done |
+| T-C6 report generation and release gate | Done |
+| T-C7 integration and bug fixes | Done locally on `integration` (main + PR #3 + customer pages, 16 misplaced files moved into `frontend/src`). **Not pushed or merged** |
+| T-C8 run docs, tag v1.0 | README done; tag v1.0 pending merge to main |
+| T-D1 frontend scaffold | Done (Zaid's customer app merged with the shared shell) |
+| T-D2 auth pages, route guards | Done |
+| T-D3 customer pages | Done (Zaid; on main at repo root, correct location on `integration`) |
+| T-D4 payment UI, customer dashboard | Done |
+| T-D5 report view, reviewer dashboard UI | Report view done; the reviewer dashboard is the queue page (counts per scope), no separate stats page |
+| T-D6 UI polish | Done: Trust & Authority Navy theme, validation messages, loading and error states |
+| T-D7 walkthrough, screenshots | Browser walkthroughs automated; screenshots for docs not taken |
+| T-E1 to T-E7 QA | Test plan, reviewer API and pages, 95 automated cases pass. Abdur still has to retest DEF-03 to DEF-11 and do one manual walkthrough |
+
+Not built (not in the task plan or SRS Must list): forgot-password by email, PDF export of the report, email notifications, a separate audit-log table.
 
 Notes on overlap with other owners:
-- `backend/src/services/scoring.js` is a working default engine so the report endpoint runs end to end. Alhassan (T-B3) owns it and can replace it if `rankDestinations()` keeps the same inputs and output.
-- `backend/src/services/profileRules.js` holds basic validation. Alhassan (T-B4) can extend it.
-- The `assessments` table exists. Abdur (T-E3) builds the reviewer endpoints that write to it. Tests insert rows directly.
-- Seed destinations in `backend/src/config/seed.js` are placeholders for Ahsan's real content (T-A2).
+- `backend/src/services/scoring.js` is owned by Alhassan; the engine can be replaced if `rankDestinations()` keeps the same inputs and output.
+- Seed destinations in `backend/src/config/seed.js` are illustrative.
