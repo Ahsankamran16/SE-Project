@@ -9,3 +9,9 @@ dist/
 backend/data/
 frontend/e2e/.results/
 frontend/playwright-report/
+
+frontend/.env.local
+frontend/.env.*.local
+frontend/.env.production
+frontend/run-frontend.*
+backend/data-run-backend.*

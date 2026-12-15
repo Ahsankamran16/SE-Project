@@ -72,3 +72,25 @@ Log in with a demo account above. Each role lands on its own area:
 | Business Owner | `/owner` dashboard, `/owner/score-config`, `/owner/staff` |
 
 The page list is in design.md section 7.
+
+## Deploy the frontend
+The frontend is a static single-page app (`npm run build` creates `frontend/dist`). The backend is a separate Node service and must be deployed first, because the frontend needs its address.
+
+1. **Deploy the backend** (any Node 20+ host with a persistent disk, because SQLite and uploads are files). Set: `NODE_ENV=production`, a long random `JWT_SECRET` (the server refuses to start in production without it), `SEED_DEMO=false` unless you want the demo accounts, and `CORS_ORIGIN=https://your-frontend-domain` (comma separated for several).
+2. **Build the frontend with the backend address**, which is baked in at build time:
+   ```bash
+   cd frontend
+   npm ci
+   VITE_API_URL=https://your-backend-domain/api npm run build     # PowerShell: $env:VITE_API_URL="..."; npm run build
+   ```
+3. **Publish `frontend/dist`** on a static host. Settings that matter are already in the repo:
+
+| Host | Setup |
+|---|---|
+| Vercel | Root directory `frontend`, env var `VITE_API_URL`. `vercel.json` sets the build and the deep-link fallback |
+| Netlify | Base directory `frontend`, env var `VITE_API_URL`. `netlify.toml` and `public/_redirects` set the build and the fallback |
+| Any other static host | Upload `dist`; make every unknown path serve `index.html` (needed for links such as `/reviewer`) |
+
+Without `VITE_API_URL` the app calls `/api` on its own domain, so then the host must forward `/api` to the backend. Template: `frontend/.env.example`.
+
+**Check after deploying:** open the site, log in, and reload on a deep link such as `/customer/applications`. A "blocked by CORS policy" message in the browser console means `CORS_ORIGIN` on the backend does not match the frontend's exact address (scheme, domain, no trailing slash).
