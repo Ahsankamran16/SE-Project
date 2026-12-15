@@ -1,0 +1,31 @@
+# Render Blueprint for the backend API. Dashboard: New > Blueprint > pick this repo.
+# Free plan: the disk is temporary, so the database is recreated (with the demo accounts) after a restart or a sleep.
+services:
+  - type: web
+    name: se-project-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TRUST_PROXY
+        value: 1
+      - key: SEED_DEMO
+        value: true
+      - key: ALLOW_ROLE_SIGNUP
+        value: false
+      # Exact address of the frontend (scheme + domain, no trailing slash). Several: comma separated.
+      - key: CORS_ORIGIN
+        value: https://se-project-frontend-theta.vercel.app
+      # Optional AI draft. Leave empty to use the built-in template.
+      - key: ANTHROPIC_API_KEY
+        sync: false
