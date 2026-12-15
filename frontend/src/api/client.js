@@ -45,6 +45,22 @@ export const api = {
   patch: (path, body) => request('PATCH', path, body),
   del: (path) => request('DELETE', path),
 
+  /** Multipart upload (browser sets the Content-Type boundary itself). */
+  async upload(path, formData) {
+    let res;
+    try {
+      res = await fetch(BASE + path, { method: 'POST', headers: { Authorization: `Bearer ${tokenStore.get()}` }, body: formData });
+    } catch {
+      throw new ApiError(0, { code: 'NETWORK', message: 'Cannot reach the server. Is the backend running?' });
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      if (res.status === 401) window.dispatchEvent(new Event('se:unauthorized'));
+      throw new ApiError(res.status, data?.error);
+    }
+    return data;
+  },
+
   /** Download a protected file and hand it to the browser. */
   async download(path, filename) {
     const res = await fetch(BASE + path, { headers: { Authorization: `Bearer ${tokenStore.get()}` } });

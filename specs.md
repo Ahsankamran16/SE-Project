@@ -203,50 +203,50 @@ API paths and error codes follow design.md section 5.
 
 ## 12. Traceability matrix (FR -> design -> test case)
 
-Test case IDs are filled in by QA (Abdur) from `test-results.md`; `TC-?` means not yet linked.
+The test column names the automated test file (in `backend/tests/`) or the browser test ID (in `frontend/e2e/`). Manual cases are in `test-results.md`.
 
 | FR | Design reference | Endpoint / component | Test case |
 |----|------------------|----------------------|-----------|
-| FR-AUTH-1 | design.md 5, 8 | POST /auth/signup | TC-? |
-| FR-AUTH-2 | design.md 5 | POST /auth/login | TC-? |
-| FR-AUTH-3 | design.md 5 | GET /auth/me | TC-? |
-| FR-AUTH-4 | design.md 5, 8 | auth middleware | TC-? |
-| FR-ROLE-1 | design.md 3, 7 | role guards, route guards | TC-? |
-| FR-ROLE-2 | design.md 5, 8 | role middleware | TC-? |
-| FR-ROLE-3 | design.md 5 | GET /applications/:id | TC-? |
-| FR-ROLE-4 | design.md 4 | GET /applications, queue | TC-? |
-| FR-CUST-1 | design.md 5 | POST /applications | TC-? |
-| FR-CUST-2 | design.md 3 | profile_json, profileRules.js | TC-? |
-| FR-CUST-3 | design.md 4, 5 | PATCH /applications/:id | TC-? |
-| FR-CUST-4 | design.md 5 | POST /applications/:id/payment | TC-? |
-| FR-CUST-5 | design.md 5, 8 | POST /applications/:id/documents | TC-? |
-| FR-CUST-6 | design.md 5 | DELETE /documents/:docId | TC-? |
-| FR-CUST-7 | design.md 4, 5 | POST /applications/:id/submit | TC-? |
-| FR-CUST-8 | design.md 5 | GET /applications, GET /applications/:id | TC-? |
-| FR-CUST-9 | design.md 5 | GET /documents/:docId/download | TC-? |
-| FR-REV-1 | design.md 5 | GET /reviewer/queue | TC-? |
-| FR-REV-2 | design.md 4, 5 | POST /applications/:id/claim | TC-? |
-| FR-REV-3 | design.md 5 | GET /applications/:id/review | TC-? |
-| FR-REV-4 | design.md 5 | PUT /applications/:id/assessment | TC-? |
-| FR-REV-5 | design.md 4, 5 | POST /applications/:id/reject | TC-? |
-| FR-REV-6 | design.md 4, 5 | POST /applications/:id/report/release | TC-? |
+| FR-AUTH-1 | design.md 5, 8 | POST /auth/signup | auth.test.js, hardening.test.js (DEF-04, DEF-09), TC-E2E-CUST-01 |
+| FR-AUTH-2 | design.md 5 | POST /auth/login | auth.test.js, all E2E logins |
+| FR-AUTH-3 | design.md 5 | GET /auth/me | auth.test.js |
+| FR-AUTH-4 | design.md 5, 8 | auth middleware | auth.test.js, TC-SEC-01, TC-SEC-02 |
+| FR-ROLE-1 | design.md 3, 7 | role guards, route guards | TC-E2E-REV-01, TC-E2E-OWN-01 |
+| FR-ROLE-2 | design.md 5, 8 | role middleware | auth.test.js, TC-SEC-07, hardening.test.js |
+| FR-ROLE-3 | design.md 5 | GET /applications/:id | applications.test.js, report.test.js, TC-SEC-06 |
+| FR-ROLE-4 | design.md 4 | GET /applications, queue | applications.test.js |
+| FR-CUST-1 | design.md 5 | POST /applications | applications.test.js, TC-E2E-CUST-01 |
+| FR-CUST-2 | design.md 3 | profile_json, profileRules.js | applications.test.js, TC-SEC-11 |
+| FR-CUST-3 | design.md 4, 5 | PATCH /applications/:id | applications.test.js |
+| FR-CUST-4 | design.md 5 | POST /applications/:id/payment | applications.test.js, TC-SEC-05 |
+| FR-CUST-5 | design.md 5, 8 | POST /applications/:id/documents | applications.test.js, hardening.test.js (DEF-08), TC-E2E-CUST-01 |
+| FR-CUST-6 | design.md 5 | DELETE /documents/:docId | applications.test.js |
+| FR-CUST-7 | design.md 4, 5 | POST /applications/:id/submit | applications.test.js, TC-E2E-CUST-01 |
+| FR-CUST-8 | design.md 5 | GET /applications, GET /applications/:id | applications.test.js, TC-E2E-CUST-01 |
+| FR-CUST-9 | design.md 5 | GET /documents/:docId/download | applications.test.js |
+| FR-REV-1 | design.md 5 | GET /reviewer/queue | reviewer.test.js, TC-E2E-REV-01 |
+| FR-REV-2 | design.md 4, 5 | POST /applications/:id/claim | reviewer.test.js, TC-E2E-REV-02, TC-E2E-REV-04 |
+| FR-REV-3 | design.md 5 | GET /applications/:id/review | reviewer.test.js, TC-E2E-REV-02 |
+| FR-REV-4 | design.md 5 | PUT /applications/:id/assessment | reviewer.test.js, TC-E2E-REV-02 |
+| FR-REV-5 | design.md 4, 5 | POST /applications/:id/reject | reviewer.test.js, TC-E2E-REV-03 |
+| FR-REV-6 | design.md 4, 5 | POST /applications/:id/report/release | report.test.js, reviewer.test.js, TC-E2E-REV-02 |
 | FR-OWN-1 | design.md 3, 5 | GET /score-config, PUT /score-config/criteria | TC-OWN-02, TC-OWN-03, TC-OWN-04 |
 | FR-OWN-2 | design.md 3, 5 | POST and PATCH /score-config/pathways | TC-OWN-05, TC-OWN-06, TC-OWN-07 |
 | FR-OWN-3 | design.md 6 | services/scoreConfigRules.js | TC-OWN-04 |
 | FR-OWN-4 | design.md 6 | scoring service, report builder | TC-OWN-08, TC-OWN-09 |
 | FR-OWN-5 | design.md 5, 8 | role guard (business_owner) | TC-OWN-01 |
-| FR-SCORE-1 | design.md 6 | backend/src/services/scoring.js | TC-? |
-| FR-SCORE-2 | design.md 6 | rankDestinations() | TC-? |
-| FR-SCORE-3 | design.md 6 | rankDestinations() | TC-? |
-| FR-SCORE-4 | design.md 3, 6 | score_criteria.active, pathways.active | TC-? |
-| FR-SCORE-5 | design.md 6 | scoring.js | TC-? |
-| FR-DASH-1 | design.md 5 | GET /dashboard | TC-? |
-| FR-DASH-2 | design.md 4, 5 | GET /dashboard (owner) | TC-? |
-| FR-DASH-3 | design.md 5 | GET /dashboard, GET /reviewer/queue | TC-? |
-| FR-DASH-4 | design.md 5 | GET /dashboard (customer) | TC-? |
-| FR-RPT-1 | design.md 5 | profileRules.js, review checks | TC-? |
-| FR-RPT-2 | design.md 5 | POST /applications/:id/report/generate | TC-? |
-| FR-RPT-3 | design.md 5 | GET /applications/:id/report | TC-? |
-| FR-RPT-4 | design.md 3 | reports.approved_by, released_at | TC-? |
-| FR-AI-1 | design.md 9 | AI draft agent (optional) | TC-? |
-| FR-AI-2 | design.md 9 | release gate | TC-? |
+| FR-SCORE-1 | design.md 6 | backend/src/services/scoring.js | report.test.js |
+| FR-SCORE-2 | design.md 6 | rankDestinations() | report.test.js (DEF-03) |
+| FR-SCORE-3 | design.md 6 | rankDestinations() | report.test.js |
+| FR-SCORE-4 | design.md 3, 6 | score_criteria.active, pathways.active | score-config.test.js, TC-E2E-OWN-03 |
+| FR-SCORE-5 | design.md 6 | scoring.js | report.test.js (DEF-03) |
+| FR-DASH-1 | design.md 5 | GET /dashboard | dashboard.test.js, TC-E2E-OWN-01 |
+| FR-DASH-2 | design.md 4, 5 | GET /dashboard (owner) | dashboard.test.js, TC-E2E-OWN-01 |
+| FR-DASH-3 | design.md 5 | GET /dashboard, GET /reviewer/queue | dashboard.test.js, reviewer.test.js |
+| FR-DASH-4 | design.md 5 | GET /dashboard (customer) | dashboard.test.js |
+| FR-RPT-1 | design.md 5 | profileRules.js, review checks | reviewer.test.js, applications.test.js |
+| FR-RPT-2 | design.md 5 | POST /applications/:id/report/generate | report.test.js |
+| FR-RPT-3 | design.md 5 | GET /applications/:id/report | report.test.js, TC-E2E-CUST-01 (release gate) |
+| FR-RPT-4 | design.md 3 | reports.approved_by, released_at | report.test.js |
+| FR-AI-1 | design.md 9 | AI draft agent (optional) | ai-draft.test.js, TC-E2E-AI-01 |
+| FR-AI-2 | design.md 9 | release gate | ai-draft.test.js (customer never sees the draft, no score, no release) |

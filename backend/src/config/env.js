@@ -17,9 +17,12 @@ function loadConfig(overrides = {}) {
     corsOrigin: (env.CORS_ORIGIN || 'http://localhost:5173').split(','),
     assessmentFeeCents: Number(env.ASSESSMENT_FEE_CENTS) || 9900,
     currency: 'USD',
-    allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, true),
+    allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, false),
     seedDemo: bool(env.SEED_DEMO, true),
     maxUploadBytes: 5 * 1024 * 1024,
+    // Optional AI draft. Without a key the draft is built locally from a template and nothing leaves the server.
+    anthropicApiKey: env.ANTHROPIC_API_KEY || '',
+    aiModel: env.AI_MODEL || 'claude-sonnet-5-5',
     ...overrides,
   };
   if (cfg.nodeEnv === 'production' && cfg.jwtSecret === 'dev-only-insecure-secret') {

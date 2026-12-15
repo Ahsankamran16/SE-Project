@@ -102,3 +102,28 @@ test('release requires a generated report', async () => {
   const r = await ctx.api('POST', `/applications/${id}/report/release`, { token: ctx.tokens.reviewer });
   assert.equal(r.status, 409); // still "submitted", not in review
 });
+
+test('DEF-03: when several pathways score 100, the one the profile exceeds by most ranks first, and the order is stable', () => {
+  const models = require('../src/models')(ctx.db);
+  const args = [models.scoring.activePathways(), models.scoring.activeCriteria()];
+  const strong = { ...FULL_PROFILE, age: 29, education_level: 'master', years_experience: 6, language_level: 'advanced', savings_usd: 22000 };
+  const a = rankDestinations(strong, ...args);
+  const b = rankDestinations(strong, ...args);
+  assert.deepEqual(a.map((s) => s.country), b.map((s) => s.country), 'same input gives the same order');
+  const tied = a.filter((s) => s.score === a[0].score);
+  assert.ok(tied.length >= 2, 'this profile really does tie at the top (otherwise the test proves nothing)');
+  for (let i = 1; i < tied.length; i++) assert.ok(tied[i - 1].margin >= tied[i].margin, 'ties are ordered by margin');
+  assert.ok(tied[0].margin > tied[tied.length - 1].margin, 'margins differ, so the order carries information');
+});
+
+test('DEF-03: a profile that clearly exceeds a pathway ranks it above one it only just meets', () => {
+  const models = require('../src/models')(ctx.db);
+  const pathways = models.scoring.activePathways().slice(0, 2).map((p, i) => ({
+    ...p, country: `C${i}`,
+    requirements: { ...p.requirements, ideal_age: [20, 40], education: 'bachelor', experience_years: i === 0 ? 2 : 8, language: 'intermediate', funds_usd: i === 0 ? 5000 : 20000, in_demand: ['engineer'] },
+  }));
+  const profile = { ...FULL_PROFILE, age: 30, education_level: 'master', years_experience: 8, language_level: 'advanced', savings_usd: 20000, occupation: 'Engineer' };
+  const ranked = rankDestinations(profile, pathways, models.scoring.activeCriteria());
+  assert.equal(ranked[0].score, ranked[1].score, 'both score 100');
+  assert.equal(ranked[0].country, 'C0', 'far-exceeded requirements rank above just-met ones');
+});

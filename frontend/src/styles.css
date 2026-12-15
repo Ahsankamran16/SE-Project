@@ -1,11 +1,14 @@
 :root {
-  --bg: #f5f6f8;
+  /* Colours come from theme.css */
+  --bg: var(--brand-offwhite);
   --surface: #ffffff;
-  --text: #1c2430;
-  --muted: #5d6877;
-  --border: #dde1e7;
-  --primary: #1f5fbf;
+  --text: var(--brand-charcoal);
+  --muted: #566274;
+  --border: #d8e0ea;
+  --primary: var(--brand-navy);
   --primary-text: #ffffff;
+  --secondary: var(--brand-slate);
+  --accent: var(--brand-amber);
   --danger: #b42318;
   --ok: #1d7a46;
   --warn: #9a6700;
@@ -18,19 +21,22 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
-h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+h1 { font-size: 1.5rem; margin: 0 0 0.75rem; color: var(--primary); }
+h2 { font-size: 1.1rem; margin: 0 0 0.75rem; color: var(--secondary); }
 a { color: var(--primary); }
 button, input, textarea, select { font: inherit; }
-:focus-visible { outline: 3px solid #8db4ee; outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 .app { min-height: 100vh; }
 .topbar {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-  padding: 0.75rem 1.5rem; background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem; background: var(--primary); color: #fff; border-bottom: 3px solid var(--accent);
 }
-.brand { font-weight: 700; text-decoration: none; color: var(--text); }
+.brand { font-weight: 700; text-decoration: none; color: #fff; letter-spacing: 0.01em; }
 .topbar-user { display: flex; align-items: center; gap: 0.75rem; }
+.topbar .muted { color: #cbd5e1; }
+.topbar .btn-ghost { color: #fff; border-color: rgba(255, 255, 255, 0.55); }
+.topbar .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
 .content { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
 .pad { padding: 1.5rem; }
 .muted { color: var(--muted); }
@@ -53,7 +59,14 @@ button, input, textarea, select { font: inherit; }
   background: var(--surface); color: var(--text); cursor: pointer; text-decoration: none; font-weight: 600;
 }
 .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:hover:not(:disabled) { border-color: var(--secondary); }
 .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-text); }
+.btn-primary:hover:not(:disabled) { background: var(--brand-navy-dark); border-color: var(--brand-navy-dark); }
+.btn-secondary { background: var(--secondary); border-color: var(--secondary); color: #fff; }
+.btn-secondary:hover:not(:disabled) { background: var(--brand-slate-dark); border-color: var(--brand-slate-dark); }
+/* Call to action (e.g. "Check Eligibility"): charcoal text, because white on amber is only 3.2:1 contrast */
+.btn-cta { background: var(--accent); border-color: var(--accent); color: var(--brand-charcoal); font-weight: 700; }
+.btn-cta:hover:not(:disabled) { background: var(--brand-amber-dark); border-color: var(--brand-amber-dark); color: #fff; }
 .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
 .btn-ghost { background: transparent; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }

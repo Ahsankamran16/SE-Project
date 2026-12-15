@@ -4,6 +4,9 @@ const { getVisibleApplication, nowSql } = require('../services/access');
 const { validateProfile } = require('../services/profileRules');
 
 const EDITABLE = ['draft', 'paid'];
+const TITLE_MAX = 120;
+const titleOk = (t) => typeof t === 'string' && t.trim().length >= 3 && t.trim().length <= TITLE_MAX;
+const STATUSES = ['draft', 'paid', 'submitted', 'in_review', 'released', 'rejected'];
 const PAYMENT_METHODS = ['card', 'bank_transfer', 'wallet'];
 const DECLINE_TEST_CARD = '0002'; // simulated: card_last4 "0002" is always declined
 
@@ -14,7 +17,7 @@ function create(req, res) {
   const { models } = req.app.locals;
   const { title, profile = {} } = req.body || {};
   const errors = validateProfile(profile);
-  if (typeof title !== 'string' || title.trim().length < 3) errors.unshift({ field: 'title', message: 'must be at least 3 characters' });
+  if (!titleOk(title)) errors.unshift({ field: 'title', message: `must be 3 to ${TITLE_MAX} characters` });
   if (errors.length) throw badRequest('Validation failed', errors);
   res.status(201).json({ application: models.applications.create({ customerId: req.user.id, title: title.trim(), profile }) });
 }
@@ -22,6 +25,7 @@ function create(req, res) {
 function list(req, res) {
   const { models } = req.app.locals;
   const { status } = req.query;
+  if (status !== undefined && !STATUSES.includes(status)) throw badRequest('Validation failed', [{ field: 'status', message: `must be one of: ${STATUSES.join(', ')}` }]);
   const apps = req.user.role === 'customer'
     ? models.applications.listByCustomer(req.user.id, status)
     : models.applications.listForStaff(status);
@@ -46,7 +50,7 @@ function update(req, res) {
   if (!EDITABLE.includes(application.status)) throw conflict(`Application can no longer be edited (status: ${application.status})`, 'NOT_EDITABLE');
   const { title, profile } = req.body || {};
   const errors = profile !== undefined ? validateProfile(profile) : [];
-  if (title !== undefined && (typeof title !== 'string' || title.trim().length < 3)) errors.unshift({ field: 'title', message: 'must be at least 3 characters' });
+  if (title !== undefined && !titleOk(title)) errors.unshift({ field: 'title', message: `must be 3 to ${TITLE_MAX} characters` });
   if (errors.length) throw badRequest('Validation failed', errors);
   res.json({
     application: models.applications.update(application.id, {
