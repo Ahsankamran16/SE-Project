@@ -9,8 +9,8 @@ const MAX_PASSWORD_BYTES = 72;
 /** Validate account fields; returns the errors list. */
 function accountErrors({ name, email, password, role }) {
   const errors = [];
-  if (typeof name !== 'string' || name.trim().length < 2) errors.push({ field: 'name', message: 'must be at least 2 characters' });
-  if (typeof email !== 'string' || !EMAIL_RE.test(email.trim())) errors.push({ field: 'email', message: 'must be a valid email' });
+  if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 100) errors.push({ field: 'name', message: 'must be 2 to 100 characters' });
+  if (typeof email !== 'string' || email.trim().length > 254 || !EMAIL_RE.test(email.trim())) errors.push({ field: 'email', message: 'must be a valid email (at most 254 characters)' });
   if (typeof password !== 'string' || password.length < 8) errors.push({ field: 'password', message: 'must be at least 8 characters' });
   else if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) errors.push({ field: 'password', message: `must be at most ${MAX_PASSWORD_BYTES} bytes` });
   if (!ROLES.includes(role)) errors.push({ field: 'role', message: `must be one of: ${ROLES.join(', ')}` });

@@ -85,7 +85,7 @@ test('TC-SEC-08 password hashes never appear in API responses', async () => {
   for (const r of [me, app]) assert.equal(/password|\$2[aby]\$/.test(r.text), false);
 });
 
-// ---------- Former defects (fixed) and the one still open (DEF-06, todo) ----------
+// ---------- Former defects (all fixed) ----------
 
 test('TC-SEC-09 public signup cannot create reviewer or owner accounts by default (FR-AUTH-05)', () => {
   const { loadConfig } = require('../src/config/env');
@@ -105,7 +105,7 @@ test('TC-SEC-10 a request body over 1 MB returns 413, not 500', async () => {
   assert.equal(r.status, 413);
 });
 
-test('TC-SEC-11 text fields have a maximum length', { todo: 'DEF-06' }, async () => {
+test('TC-SEC-11 text fields have a maximum length', async () => {
   const title = await ctx.api('POST', '/applications', { token: ctx.tokens.customer, body: { title: 'x'.repeat(100000), profile: {} } });
   assert.equal(title.status, 400, 'title of 100,000 characters');
   const name = await ctx.api('POST', '/auth/signup', { body: { name: 'n'.repeat(10000), email: 'longname@example.com', password: 'longpassword' } });
