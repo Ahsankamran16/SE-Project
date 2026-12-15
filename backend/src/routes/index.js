@@ -12,6 +12,7 @@ const docs = require('../controllers/documentController');
 const reports = require('../controllers/reportController');
 const dashboard = require('../controllers/dashboardController');
 const review = require('../controllers/reviewerController');
+const aiDraft = require('../controllers/aiDraftController');
 const scoreConfig = require('../controllers/scoreConfigController');
 
 const ALLOWED_TYPES = { 'application/pdf': ['.pdf'], 'image/png': ['.png'], 'image/jpeg': ['.jpg', '.jpeg'] };
@@ -84,6 +85,10 @@ module.exports = function buildRouter(config) {
   r.get('/applications/:id/assessment', authenticate, staff, review.getAssessment);
   r.put('/applications/:id/assessment', authenticate, reviewer, review.saveAssessment);
   r.post('/applications/:id/reject', authenticate, reviewer, review.reject);
+
+  // Optional AI draft for the reviewer (never visible to customers, never scores or releases)
+  r.post('/applications/:id/ai-draft', authenticate, reviewer, aiDraft.generate);
+  r.get('/applications/:id/ai-draft', authenticate, staff, aiDraft.get);
 
   // Score configuration (T-B3): Business Owner only
   r.get('/score-config', authenticate, owner, scoreConfig.get);

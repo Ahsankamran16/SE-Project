@@ -91,3 +91,12 @@ CREATE TABLE IF NOT EXISTS reports (
   approved_by    INTEGER REFERENCES users(id),
   released_at    TEXT
 );
+
+-- Optional AI draft for the reviewer (design.md section 9). Never shown to customers; never sets a score or releases a report.
+CREATE TABLE IF NOT EXISTS ai_drafts (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  application_id INTEGER NOT NULL UNIQUE REFERENCES applications(id) ON DELETE CASCADE,
+  draft_json     TEXT NOT NULL,
+  generated_by   INTEGER NOT NULL REFERENCES users(id),
+  generated_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -20,6 +20,9 @@ function loadConfig(overrides = {}) {
     allowRoleSignup: bool(env.ALLOW_ROLE_SIGNUP, false),
     seedDemo: bool(env.SEED_DEMO, true),
     maxUploadBytes: 5 * 1024 * 1024,
+    // Optional AI draft. Without a key the draft is built locally from a template and nothing leaves the server.
+    anthropicApiKey: env.ANTHROPIC_API_KEY || '',
+    aiModel: env.AI_MODEL || 'claude-sonnet-5-5',
     ...overrides,
   };
   if (cfg.nodeEnv === 'production' && cfg.jwtSecret === 'dev-only-insecure-secret') {

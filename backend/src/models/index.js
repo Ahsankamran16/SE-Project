@@ -7,6 +7,7 @@ module.exports = function createModels(db) {
     scoring: require('./scoring')(db),
     reports: require('./reports')(db),
     assessments: require('./assessments')(db),
+    aiDrafts: require('./aiDrafts')(db),
     dashboard: require('./dashboard')(db),
     db,
   };
